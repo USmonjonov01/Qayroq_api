@@ -1,0 +1,40 @@
+import cors from 'cors'
+import express from 'express'
+import { createProviders } from './ai/providers/index.js'
+import { createAiRouter } from './ai/router.js'
+import { requireKey } from './middlewares/auth.js'
+import { errorHandler, notFound } from './middlewares/error.js'
+import { createAttemptRoutes } from './modules/attempt/attempt.routes.js'
+import { createStatsRoutes } from './modules/stats/stats.routes.js'
+import { createTaskRoutes } from './modules/task/task.routes.js'
+
+export const createApp = ({ env, prisma, ai = createAiRouter({ providers: createProviders(env), prisma }) }) => {
+  const app = express()
+  const deps = { prisma, ai, timeZone: env.TIMEZONE }
+
+  app.disable('x-powered-by')
+  app.use(cors({ origin: new URL(env.FRONTEND_URL).origin }))
+  app.use(express.json({ limit: '100kb' }))
+
+  // Ochiq: server va baza uyg'oqmi.
+  app.get('/health', async (_req, res) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`
+      res.json({ ok: true, db: true })
+    } catch (error) {
+      console.error('Baza javob bermadi:', error.message)
+      res.status(503).json({ ok: false, db: false })
+    }
+  })
+
+  // Bundan keyingi hamma narsa kalit talab qiladi.
+  const api = express.Router()
+  api.use(requireKey(env.APP_ACCESS_KEY))
+  api.get('/ping', (_req, res) => res.json({ ok: true }))
+  api.use(createTaskRoutes(deps), createAttemptRoutes(deps), createStatsRoutes(deps))
+  app.use('/api', api)
+
+  app.use(notFound)
+  app.use(errorHandler)
+  return app
+}

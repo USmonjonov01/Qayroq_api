@@ -1,0 +1,135 @@
+// Prisma 7: ulanish manzili bu yerda emas, prisma.config.ts da.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TaskType {
+  ALGORITHM
+  OUTPUT
+  REACT
+  REVIEW
+}
+
+enum TaskStatus {
+  DRAFT // AI yaratdi, hali tekshirilmagan
+  VERIFIED // tekshiruvdan o'tdi, berish mumkin
+  REJECTED
+}
+
+enum AssignmentStatus {
+  TODO
+  DONE // topshirildi (testdan o'tgani Attempt.passed da)
+  MISSED
+}
+
+enum AiPurpose {
+  GENERATE
+  REVIEW
+  VERDICT
+}
+
+// Topshiriqning o'zi. solution va testlar brauzerga yuborilmaydi.
+model Task {
+  id           String     @id @default(uuid())
+  type         TaskType
+  level        Int // ALGORITHM: kyu (8 dan 4 gacha), qolganlari: 1, 2, 3...
+  topic        String // masalan "closures", zaif mavzuni qaytarish uchun
+  title        String
+  description  String
+  starter      String     @default("")
+  minutes      Int
+  functionName String?
+  solution     String // namunaviy yechim yoki kutilgan javob
+  rubric       String[] // test bilan tekshirib bo'lmaydigan topshiriqlar uchun
+  status       TaskStatus @default(DRAFT)
+  provider     String
+  model        String
+  createdAt    DateTime   @default(now())
+
+  testCases  TestCase[]
+  assignment Assignment?
+
+  @@index([status, type, level])
+}
+
+model TestCase {
+  id       String  @id @default(uuid())
+  taskId   String
+  name     String
+  input    Json // argumentlar massivi
+  expected Json
+  hidden   Boolean @default(false)
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+}
+
+// Muayyan kunga berilgan topshiriq. Qarz = MISSED.
+model Assignment {
+  id        String           @id @default(uuid())
+  taskId    String           @unique
+  date      DateTime         @db.Date
+  position  Int // 1..5
+  status    AssignmentStatus @default(TODO)
+  startedAt DateTime? // taymer serverda hisoblanadi
+
+  task    Task     @relation(fields: [taskId], references: [id])
+  attempt Attempt?
+
+  @@unique([date, position])
+  @@index([status, date])
+}
+
+model Attempt {
+  id           String   @id @default(uuid())
+  assignmentId String   @unique
+  answer       String
+  seconds      Int
+  leaves       Int      @default(0)
+  pastes       Int      @default(0)
+  passed       Boolean
+  testResults  Json // [{ name, passed, hidden }]
+  review       String?
+  question     String?
+  explanation  String?
+  submittedAt  DateTime @default(now())
+
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+}
+
+model Skill {
+  type      TaskType @id
+  level     Int
+  percent   Int      @default(0) // keyingi darajagacha
+  updatedAt DateTime @updatedAt
+}
+
+model Verdict {
+  date      DateTime @id @db.Date
+  text      String
+  createdAt DateTime @default(now())
+}
+
+model Stamp {
+  key      String   @id
+  earnedAt DateTime @default(now())
+}
+
+// Qaysi provayder ishlayapti, qaysi biri yiqilyapti.
+model AiCall {
+  id        String    @id @default(uuid())
+  provider  String
+  model     String
+  purpose   AiPurpose
+  ok        Boolean
+  error     String?
+  ms        Int
+  createdAt DateTime  @default(now())
+
+  @@index([provider, createdAt])
+}
