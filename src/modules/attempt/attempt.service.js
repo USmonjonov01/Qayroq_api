@@ -53,7 +53,7 @@ export const createAttemptService=({prisma,ai})=>{
    await prisma.$transaction([
     prisma.attempt.create({data:{assignmentId:id,answer,seconds,leaves,pastes,passed,testResults:graded.results,review:graded.review,question:graded.question,hints:assignment.sessionHints??[]}}),
     prisma.assignment.update({where:{id},data:{status:passed?'DONE':'TODO',activeSeconds:0,sessionStartedAt:null,startedAt:null,sessionHints:[]}}),
-    ...(passed?[prisma.skill.upsert({where:{type:task.type},create:{type:task.type,...next},update:next})]:[]),
+    ...(passed && !assignment.isTest ? [prisma.skill.upsert({where:{type:task.type},create:{type:task.type,...next},update:next})] : []),
    ])
   },
   async explain(id,explanation,attemptId){
