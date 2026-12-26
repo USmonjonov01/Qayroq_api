@@ -7,30 +7,10 @@ datasource db {
   provider = "postgresql"
 }
 
-enum TaskType {
-  ALGORITHM
-  OUTPUT
-  REACT
-  REVIEW
-}
-
-enum TaskStatus {
-  DRAFT
-  VERIFIED
-  REJECTED
-}
-
-enum AssignmentStatus {
-  TODO
-  DONE
-  MISSED
-}
-
-enum AiPurpose {
-  GENERATE
-  REVIEW
-  VERDICT
-}
+enum TaskType { ALGORITHM OUTPUT REACT REVIEW }
+enum TaskStatus { DRAFT VERIFIED REJECTED }
+enum AssignmentStatus { TODO DONE MISSED }
+enum AiPurpose { GENERATE REVIEW VERDICT }
 
 model Task {
   id           String     @id @default(uuid())
@@ -48,10 +28,8 @@ model Task {
   provider     String
   model        String
   createdAt    DateTime   @default(now())
-
-  testCases  TestCase[]
-  assignment Assignment?
-
+  testCases    TestCase[]
+  assignment   Assignment?
   @@index([status, type, level])
 }
 
@@ -62,30 +40,28 @@ model TestCase {
   input    Json
   expected Json
   hidden   Boolean @default(false)
-
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
-
   @@index([taskId])
 }
 
 model Assignment {
-  id        String           @id @default(uuid())
-  taskId    String           @unique
-  date      DateTime         @db.Date
-  position  Int
-  status    AssignmentStatus @default(TODO)
-  startedAt DateTime?
-
-  task    Task     @relation(fields: [taskId], references: [id])
-  attempt Attempt?
-
+  id               String           @id @default(uuid())
+  taskId           String           @unique
+  date             DateTime         @db.Date
+  position         Int
+  status           AssignmentStatus @default(TODO)
+  startedAt        DateTime?
+  activeSeconds    Int              @default(0)
+  sessionStartedAt DateTime?
+  task     Task      @relation(fields: [taskId], references: [id])
+  attempts Attempt[]
   @@unique([date, position])
   @@index([status, date])
 }
 
 model Attempt {
   id           String   @id @default(uuid())
-  assignmentId String   @unique
+  assignmentId String
   answer       String
   seconds      Int
   leaves       Int      @default(0)
@@ -95,9 +71,10 @@ model Attempt {
   review       String?
   question     String?
   explanation  String?
+  hints        Json     @default("[]")
   submittedAt  DateTime @default(now())
-
   assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  @@index([assignmentId, submittedAt])
 }
 
 model Skill {
@@ -106,18 +83,15 @@ model Skill {
   percent   Int      @default(0)
   updatedAt DateTime @updatedAt
 }
-
 model Verdict {
   date      DateTime @id @db.Date
   text      String
   createdAt DateTime @default(now())
 }
-
 model Stamp {
   key      String   @id
   earnedAt DateTime @default(now())
 }
-
 model AiCall {
   id        String    @id @default(uuid())
   provider  String
@@ -127,10 +101,8 @@ model AiCall {
   error     String?
   ms        Int
   createdAt DateTime  @default(now())
-
   @@index([provider, createdAt])
 }
-
 model AdminAccount {
   id           String   @id @default(uuid())
   username     String   @unique
