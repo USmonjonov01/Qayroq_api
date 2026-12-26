@@ -14,9 +14,14 @@ export const createAttemptService=({prisma,ai})=>{
  const grade=async(input)=>{
   const {task,answer}=input
   if(task.type==='REACT'){
-   const {data}=await askReview(reactReview,input)
-   const results=task.rubric.map((name,i)=>({name,passed:data.items[i]?.passed===true,hidden:false}))
-   return {results,review:data.review,question:data.question}
+   try {
+    const {data}=await askReview(reactReview,input)
+    const results=task.rubric.map((name,i)=>({name,passed:data.items[i]?.passed===true,hidden:false}))
+    return {results,review:data.review,question:data.question}
+   } catch(error) {
+    console.error('REACT rubrikasi baholanmadi:',error.message)
+    return {results:task.rubric.map((name)=>({name,passed:false,hidden:false})),...FALLBACK}
+   }
   }
   const results=await testResults(task,answer)
   try{const {data}=await askReview(reviewResult,{...input,results});return {results,...data}}
