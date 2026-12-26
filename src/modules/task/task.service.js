@@ -42,10 +42,12 @@ export const createTaskService = ({ prisma, ai }) => {
     throw new Error(`${type} topshirig'i ${MAX_TRIES} urinishda ham tayyor bo'lmadi:\n${reasons.join('\n')}`)
   }
   const createSet = async (date, { isTest = false, onProgress = () => {} } = {}) => {
-    const basePosition = isTest ? 100 : 0
     const existing = await prisma.assignment.findMany({
       where: { date, isTest }, select: { position: true },
     })
+    const basePosition = isTest
+      ? (Math.floor(Math.max(0, ...existing.map((a) => a.position)) / 100) + 1) * 100
+      : 0
     const taken = new Set(existing.map((a) => a.position))
     const skills = await prisma.skill.findMany()
     const recent = await prisma.task.findMany({
