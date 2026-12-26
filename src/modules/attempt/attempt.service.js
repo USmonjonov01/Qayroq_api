@@ -46,7 +46,7 @@ export const createAttemptService=({prisma,ai})=>{
    const activeNow=assignment.sessionStartedAt?Math.max(0,Math.floor((now-assignment.sessionStartedAt)/1000)):0
    const seconds=assignment.activeSeconds+activeNow
    const {task}=assignment
-   const graded=await grade({task,answer,seconds,leaves,pastes})
+   const graded=await grade({task,answer,seconds,leaves,pastes,hints:assignment.sessionHints??[]})
    const passed=graded.results.length>0&&graded.results.every((r)=>r.passed)
    const skill=await prisma.skill.findUnique({where:{type:task.type}})
    const next=nextSkill(task.type,skill,{passed,seconds,minutes:task.minutes})
