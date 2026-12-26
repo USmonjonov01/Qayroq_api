@@ -21,7 +21,7 @@ export const createTaskController=({prisma,timeZone,ai})=>{
    res.status(result.failed.length?207:201).json({created:assignments.length-result.existing,failed:result.failed,testTasks:assignments.map((a)=>toTaskView(a,date))})
   },
   async getOne(req,res){
-   const assignment=await prisma.assignment.findUnique({where:{id:req.valid.params.id},include:{...include,task:{include:{testCases:{where:{hidden:false,take:3}}}}}})
+   const assignment=await prisma.assignment.findUnique({where:{id:req.valid.params.id},include:{...include,task:{include:{testCases:{where:{hidden:false},take:3}}}}})
    if(!assignment)return res.status(404).json({error:'Topshiriq topilmadi'})
    res.json(toTaskView(assignment,todayIn(timeZone)))
   },
