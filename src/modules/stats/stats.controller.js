@@ -16,7 +16,7 @@ export const createStatsController = ({prisma,timeZone}) => {
       const [assignments,skills]=await Promise.all([loadAssignments(),prisma.skill.findMany()])
       const {streak}=buildStats(assignments,todayIn(timeZone)).stats
       res.json({profile:{name:'Azizbek',role:'Frontend dasturchi',streak,
-        solved:assignments.reduce((n,a)=>n+(a.attempts?.filter((x)=>x.passed).length??0),0),
+        solved:assignments.filter((a)=>a.attempts?.some((x)=>x.passed)).length,
         levels:TYPES.map((type)=>{const skill=skills.find((s)=>s.type===type);return {type:type.toLowerCase(),level:levelLabel(type,skill?.level??START[type]),percent:skill?.percent??0}})},
         stamps:buildStamps(assignments.map((a)=>({...a,attempts:a.attempts.map((x)=>({...x,task:a.task}))})),skills,streak)})
     },
