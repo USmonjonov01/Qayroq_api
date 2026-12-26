@@ -73,6 +73,7 @@ model Assignment {
   date             DateTime         @db.Date
   position         Int
   status           AssignmentStatus @default(TODO)
+  isTest           Boolean          @default(false)
   startedAt        DateTime?
   activeSeconds    Int              @default(0)
   sessionStartedAt DateTime?
@@ -83,6 +84,7 @@ model Assignment {
 
   @@unique([date, position])
   @@index([status, date])
+  @@index([isTest, date])
 }
 
 model Attempt {
