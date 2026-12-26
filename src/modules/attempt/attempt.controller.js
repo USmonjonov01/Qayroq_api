@@ -9,7 +9,7 @@ export const createAttemptController=({prisma,ai,timeZone})=>{
   const latest=assignment.attempts[0]
   const {seconds,leaves,pastes,passed,testResults,review,question,explanation,id:attemptId,hints}=latest
   res.json({task:toTaskView(assignment,todayIn(timeZone)),attempt:{id:attemptId,seconds,leaves,pastes,answer:latest.answer,explanation},
-   attempts:assignment.attempts.map((a)=>({id:a.id,seconds:a.seconds,passed:a.passed,submittedAt:a.submittedAt})),
+   attempts:assignment.attempts.map((a)=>({id:a.id,seconds:a.seconds,passed:a.passed,submittedAt:a.submittedAt,answer:a.answer,explanation:a.explanation,testResults:a.testResults})),
    result:{passed,tests:testResults,review,question,explanation,explained:explanation!==null,hints:hints??[]}})
  }
  return {
