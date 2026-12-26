@@ -5,6 +5,7 @@ const TYPES=['ALGORITHM','OUTPUT','REACT','REVIEW']
 const START={ALGORITHM:8,OUTPUT:1,REACT:1,REVIEW:1}
 export const createStatsController = ({prisma,timeZone}) => {
   const loadAssignments=()=>prisma.assignment.findMany({
+    where:{isTest:false},
     select:{date:true,status:true,task:{select:{type:true}},attempts:{select:{seconds:true,passed:true,pastes:true,submittedAt:true},orderBy:{submittedAt:'desc'}}},
   })
   return {
