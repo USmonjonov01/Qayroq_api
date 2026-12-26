@@ -6,10 +6,8 @@ import { createAttemptController } from './attempt.controller.js'
 export const createAttemptRoutes = (deps) => {
   const controller = createAttemptController(deps)
   const router = express.Router()
-
   router.post('/tasks/:id/submit', validate({ params: idParams, body: submitAttemptBody }), controller.submit)
   router.get('/tasks/:id/result', validate({ params: idParams }), controller.result)
   router.post('/tasks/:id/explanation', validate({ params: idParams, body: explanationBody }), controller.explain)
-
   return router
 }
