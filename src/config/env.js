@@ -17,7 +17,7 @@ const providerFields = Object.fromEntries(
 export const envSchema = z
   .object({
     PORT: z.coerce.number().int().positive().default(4000),
-    FRONTEND_URL: z.url(),
+    FRONTEND_URL: z.string().trim().min(1),
     DATABASE_URL: text,
     DIRECT_URL: text,
     APP_ACCESS_KEY: z.string().min(32),

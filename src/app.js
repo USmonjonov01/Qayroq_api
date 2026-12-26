@@ -13,7 +13,11 @@ export const createApp = ({ env, prisma, ai = createAiRouter({ providers: create
   const deps = { prisma, ai, timeZone: env.TIMEZONE }
 
   app.disable('x-powered-by')
-  app.use(cors({ origin: new URL(env.FRONTEND_URL).origin }))
+  const allowedOrigins = env.FRONTEND_URL
+    .split(',')
+    .map((url) => new URL(url.trim()).origin)
+
+  app.use(cors({ origin: allowedOrigins }))
   app.use(express.json({ limit: '100kb' }))
 
   // Ochiq: server va baza uyg'oqmi.
