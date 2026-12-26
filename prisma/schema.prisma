@@ -1,4 +1,3 @@
-// Prisma 7: ulanish manzili prisma.config.ts da.
 generator client {
   provider = "prisma-client-js"
 }
@@ -69,15 +68,18 @@ model TestCase {
 }
 
 model Assignment {
-  id        String           @id @default(uuid())
-  taskId    String           @unique
-  date      DateTime         @db.Date
-  position  Int
-  status    AssignmentStatus @default(TODO)
-  startedAt DateTime?
+  id               String           @id @default(uuid())
+  taskId           String           @unique
+  date             DateTime         @db.Date
+  position         Int
+  status           AssignmentStatus @default(TODO)
+  startedAt        DateTime?
+  activeSeconds    Int              @default(0)
+  sessionStartedAt DateTime?
+  sessionHints     Json             @default("[]")
 
-  task    Task     @relation(fields: [taskId], references: [id])
-  attempt Attempt?
+  task     Task      @relation(fields: [taskId], references: [id])
+  attempts Attempt[]
 
   @@unique([date, position])
   @@index([status, date])
@@ -85,7 +87,7 @@ model Assignment {
 
 model Attempt {
   id           String   @id @default(uuid())
-  assignmentId String   @unique
+  assignmentId String
   answer       String
   seconds      Int
   leaves       Int      @default(0)
@@ -95,9 +97,12 @@ model Attempt {
   review       String?
   question     String?
   explanation  String?
+  hints        Json     @default("[]")
   submittedAt  DateTime @default(now())
 
   assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  @@index([assignmentId, submittedAt])
 }
 
 model Skill {

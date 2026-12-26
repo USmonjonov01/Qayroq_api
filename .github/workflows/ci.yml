@@ -3,7 +3,7 @@ name: Backend CI
 on:
   pull_request:
   push:
-    branches: [main, feat/single-admin-auth]
+    branches: [main, feat/single-admin-auth, feat/task-attempt-lifecycle]
 
 jobs:
   quality:
@@ -15,5 +15,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npx prisma generate
+        env:
+          DIRECT_URL: postgresql://ci:ci@localhost:5432/qayroq
       - run: npx --yes eslint@10 src test
       - run: npm test
