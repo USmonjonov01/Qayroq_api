@@ -10,7 +10,8 @@
     "db:generate": "prisma generate",
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "ai:check": "node src/ai/check.js"
+    "ai:check": "node src/ai/check.js",
+    "db:deploy": "prisma migrate deploy"
   },
   "keywords": [],
   "author": "",

@@ -1,4 +1,4 @@
-// Prisma 7: ulanish manzili bu yerda emas, prisma.config.ts da.
+// Prisma 7: ulanish manzili prisma.config.ts da.
 generator client {
   provider = "prisma-client-js"
 }
@@ -15,14 +15,14 @@ enum TaskType {
 }
 
 enum TaskStatus {
-  DRAFT // AI yaratdi, hali tekshirilmagan
-  VERIFIED // tekshiruvdan o'tdi, berish mumkin
+  DRAFT
+  VERIFIED
   REJECTED
 }
 
 enum AssignmentStatus {
   TODO
-  DONE // topshirildi (testdan o'tgani Attempt.passed da)
+  DONE
   MISSED
 }
 
@@ -32,19 +32,18 @@ enum AiPurpose {
   VERDICT
 }
 
-// Topshiriqning o'zi. solution va testlar brauzerga yuborilmaydi.
 model Task {
   id           String     @id @default(uuid())
   type         TaskType
-  level        Int // ALGORITHM: kyu (8 dan 4 gacha), qolganlari: 1, 2, 3...
-  topic        String // masalan "closures", zaif mavzuni qaytarish uchun
+  level        Int
+  topic        String
   title        String
   description  String
   starter      String     @default("")
   minutes      Int
   functionName String?
-  solution     String // namunaviy yechim yoki kutilgan javob
-  rubric       String[] // test bilan tekshirib bo'lmaydigan topshiriqlar uchun
+  solution     String
+  rubric       String[]
   status       TaskStatus @default(DRAFT)
   provider     String
   model        String
@@ -60,7 +59,7 @@ model TestCase {
   id       String  @id @default(uuid())
   taskId   String
   name     String
-  input    Json // argumentlar massivi
+  input    Json
   expected Json
   hidden   Boolean @default(false)
 
@@ -69,14 +68,13 @@ model TestCase {
   @@index([taskId])
 }
 
-// Muayyan kunga berilgan topshiriq. Qarz = MISSED.
 model Assignment {
   id        String           @id @default(uuid())
   taskId    String           @unique
   date      DateTime         @db.Date
-  position  Int // 1..5
+  position  Int
   status    AssignmentStatus @default(TODO)
-  startedAt DateTime? // taymer serverda hisoblanadi
+  startedAt DateTime?
 
   task    Task     @relation(fields: [taskId], references: [id])
   attempt Attempt?
@@ -93,7 +91,7 @@ model Attempt {
   leaves       Int      @default(0)
   pastes       Int      @default(0)
   passed       Boolean
-  testResults  Json // [{ name, passed, hidden }]
+  testResults  Json
   review       String?
   question     String?
   explanation  String?
@@ -105,7 +103,7 @@ model Attempt {
 model Skill {
   type      TaskType @id
   level     Int
-  percent   Int      @default(0) // keyingi darajagacha
+  percent   Int      @default(0)
   updatedAt DateTime @updatedAt
 }
 
@@ -120,7 +118,6 @@ model Stamp {
   earnedAt DateTime @default(now())
 }
 
-// Qaysi provayder ishlayapti, qaysi biri yiqilyapti.
 model AiCall {
   id        String    @id @default(uuid())
   provider  String
@@ -132,4 +129,13 @@ model AiCall {
   createdAt DateTime  @default(now())
 
   @@index([provider, createdAt])
+}
+
+model AdminAccount {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String
+  tokenVersion Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }

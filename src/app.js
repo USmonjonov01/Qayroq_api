@@ -2,8 +2,9 @@ import cors from 'cors'
 import express from 'express'
 import { createProviders } from './ai/providers/index.js'
 import { createAiRouter } from './ai/router.js'
-import { requireKey } from './middlewares/auth.js'
+import { requireAuth } from './middlewares/auth.js'
 import { errorHandler, notFound } from './middlewares/error.js'
+import { createAuthRoutes } from './modules/auth/auth.routes.js'
 import { createAttemptRoutes } from './modules/attempt/attempt.routes.js'
 import { createStatsRoutes } from './modules/stats/stats.routes.js'
 import { createTaskRoutes } from './modules/task/task.routes.js'
@@ -13,14 +14,10 @@ export const createApp = ({ env, prisma, ai = createAiRouter({ providers: create
   const deps = { prisma, ai, timeZone: env.TIMEZONE }
 
   app.disable('x-powered-by')
-  const allowedOrigins = env.FRONTEND_URL
-    .split(',')
-    .map((url) => new URL(url.trim()).origin)
-
+  const allowedOrigins = env.FRONTEND_URL.split(',').map((url) => new URL(url.trim()).origin)
   app.use(cors({ origin: allowedOrigins }))
   app.use(express.json({ limit: '100kb' }))
 
-  // Ochiq: server va baza uyg'oqmi.
   app.get('/health', async (_req, res) => {
     try {
       await prisma.$queryRaw`SELECT 1`
@@ -31,9 +28,9 @@ export const createApp = ({ env, prisma, ai = createAiRouter({ providers: create
     }
   })
 
-  // Bundan keyingi hamma narsa kalit talab qiladi.
   const api = express.Router()
-  api.use(requireKey(env.APP_ACCESS_KEY))
+  api.use('/auth', createAuthRoutes({ prisma, jwtSecret: env.JWT_SECRET }))
+  api.use(requireAuth({ prisma, jwtSecret: env.JWT_SECRET }))
   api.get('/ping', (_req, res) => res.json({ ok: true }))
   api.use(createTaskRoutes(deps), createAttemptRoutes(deps), createStatsRoutes(deps))
   app.use('/api', api)

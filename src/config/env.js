@@ -2,11 +2,8 @@ import 'dotenv/config'
 import { z } from 'zod'
 
 const PROVIDERS = ['GEMINI', 'GROQ', 'OPENROUTER', 'COHERE']
-
 const text = z.string().trim().min(1)
-// .env dagi bo'sh qator "berilmagan" hisoblanadi.
 const optional = z.preprocess((value) => value || undefined, text.optional())
-
 const providerFields = Object.fromEntries(
   PROVIDERS.flatMap((name) => [
     [`${name}_API_KEY`, optional],
@@ -20,7 +17,9 @@ export const envSchema = z
     FRONTEND_URL: z.string().trim().min(1),
     DATABASE_URL: text,
     DIRECT_URL: text,
-    APP_ACCESS_KEY: z.string().min(32),
+    JWT_SECRET: z.string().min(32),
+    ADMIN_USERNAME: z.preprocess((value) => value || undefined, z.string().trim().min(3).max(32).optional()),
+    ADMIN_PASSWORD: z.preprocess((value) => value || undefined, z.string().min(12).optional()),
     CRON_SECRET: z.string().min(32),
     TELEGRAM_BOT_TOKEN: text,
     TELEGRAM_CHAT_ID: text,
@@ -28,6 +27,9 @@ export const envSchema = z
     ...providerFields,
   })
   .superRefine((env, ctx) => {
+    if (Boolean(env.ADMIN_USERNAME) !== Boolean(env.ADMIN_PASSWORD)) {
+      ctx.addIssue({ code: 'custom', path: ['ADMIN_USERNAME'], message: 'Dastlabki administrator username va password ikkalasi ham berilishi kerak' })
+    }
     const ready = []
     for (const name of PROVIDERS) {
       const key = env[`${name}_API_KEY`]
