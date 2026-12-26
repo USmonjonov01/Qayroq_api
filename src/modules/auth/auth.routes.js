@@ -61,6 +61,12 @@ export const createAuthRoutes = ({ prisma, jwtSecret }) => {
     res.json({ token: createToken(updated, jwtSecret), admin: { username: updated.username } })
   })
 
-  router.post('/logout', (_req, res) => res.json({ ok: true }))
+  router.post('/logout', async (req, res) => {
+    await prisma.adminAccount.update({
+      where: { id: req.adminAccount.id },
+      data: { tokenVersion: { increment: 1 } },
+    })
+    res.json({ ok: true })
+  })
   return router
 }
