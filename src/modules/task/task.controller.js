@@ -1,5 +1,6 @@
 import { createTaskService, todayIn } from './task.service.js'
 import { toTaskView } from './task.view.js'
+import { isStale, sessionSeconds } from './task.timer.js'
 const include={task:{include:{testCases:{where:{hidden:false},take:3}}},attempts:{orderBy:{submittedAt:'desc'},take:1},_count:{select:{attempts:true}}}
 export const createTaskController=({prisma,timeZone,ai})=>{
  const generator=createTaskService({prisma,ai})
@@ -27,7 +28,11 @@ export const createTaskController=({prisma,timeZone,ai})=>{
   },
   async start(req,res){
    const {id}=req.valid.params,now=new Date()
-   await prisma.assignment.updateMany({where:{id,sessionStartedAt:null,status:{not:'DONE'}},data:{startedAt:now,sessionStartedAt:now}})
+   const current=await prisma.assignment.findUnique({where:{id}})
+   // Uzilib qolgan eski seans yopiladi: faqat signal kelib turgan qismi qo'shiladi.
+   if(current&&isStale(current,now))await prisma.assignment.updateMany({where:{id,sessionStartedAt:current.sessionStartedAt},data:{activeSeconds:{increment:sessionSeconds(current,now)},sessionStartedAt:null}})
+   await prisma.assignment.updateMany({where:{id,sessionStartedAt:null,status:{not:'DONE'}},data:{startedAt:now,sessionStartedAt:now,sessionSeenAt:now}})
+   await prisma.assignment.updateMany({where:{id,sessionStartedAt:{not:null}},data:{sessionSeenAt:now}})
    const assignment=await prisma.assignment.findUnique({where:{id}})
    if(!assignment)return res.status(404).json({error:'Topshiriq topilmadi'})
    if(assignment.status==='DONE')return res.status(409).json({error:'Topshiriq muvaffaqiyatli yakunlangan.'})
@@ -38,7 +43,7 @@ export const createTaskController=({prisma,timeZone,ai})=>{
    const {id}=req.valid.params,assignment=await prisma.assignment.findUnique({where:{id}})
    if(!assignment)return res.status(404).json({error:'Topshiriq topilmadi'})
    if(!assignment.sessionStartedAt)return res.json({seconds:assignment.activeSeconds,active:false})
-   const elapsed=Math.max(0,Math.floor((Date.now()-assignment.sessionStartedAt.getTime())/1000))
+   const elapsed=sessionSeconds(assignment,new Date())
    await prisma.assignment.updateMany({where:{id,sessionStartedAt:assignment.sessionStartedAt},data:{activeSeconds:{increment:elapsed},sessionStartedAt:null}})
    const updated=await prisma.assignment.findUnique({where:{id},select:{activeSeconds:true}})
    res.json({seconds:updated.activeSeconds,active:false})

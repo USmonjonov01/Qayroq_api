@@ -77,6 +77,8 @@ model Assignment {
   startedAt        DateTime?
   activeSeconds    Int              @default(0)
   sessionStartedAt DateTime?
+  // Brauzerdan kelgan oxirgi signal.
+  sessionSeenAt    DateTime?
   sessionHints     Json             @default("[]")
 
   task     Task      @relation(fields: [taskId], references: [id])
@@ -99,6 +101,9 @@ model Attempt {
   review       String?
   question     String?
   explanation  String?
+  feedback     String?
+  understood   Boolean?
+  weakness     String?
   hints        Json     @default("[]")
   submittedAt  DateTime @default(now())
 

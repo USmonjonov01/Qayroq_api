@@ -1,17 +1,18 @@
 import { todayIn } from '../task/task.service.js'
 import { levelLabel } from '../task/task.view.js'
 import { buildStamps, buildStats, dateLabel } from './stats.service.js'
+import { buildWeaknesses } from './stats.weakness.js'
 const TYPES=['ALGORITHM','OUTPUT','REACT','REVIEW']
 const START={ALGORITHM:8,OUTPUT:1,REACT:1,REVIEW:1}
 export const createStatsController = ({prisma,timeZone}) => {
   const loadAssignments=()=>prisma.assignment.findMany({
     where:{isTest:false},
-    select:{date:true,status:true,task:{select:{type:true}},attempts:{select:{seconds:true,passed:true,pastes:true,submittedAt:true},orderBy:{submittedAt:'desc'}}},
+    select:{date:true,status:true,sessionHints:true,task:{select:{type:true,topic:true}},attempts:{select:{seconds:true,passed:true,pastes:true,submittedAt:true,hints:true,weakness:true,understood:true},orderBy:{submittedAt:'desc'}}},
   })
   return {
     async stats(_req,res) {
       const [assignments,verdicts]=await Promise.all([loadAssignments(),prisma.verdict.findMany({orderBy:{date:'desc'},take:10})])
-      res.json({...buildStats(assignments,todayIn(timeZone)),verdictHistory:verdicts.map((v)=>({date:dateLabel(v.date),text:v.text}))})
+      res.json({...buildStats(assignments,todayIn(timeZone)),weaknesses:buildWeaknesses(assignments),verdictHistory:verdicts.map((v)=>({date:dateLabel(v.date),text:v.text}))})
     },
     async profile(_req,res) {
       const [assignments,skills]=await Promise.all([loadAssignments(),prisma.skill.findMany()])

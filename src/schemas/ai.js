@@ -12,7 +12,8 @@ export const generatedTask=z.discriminatedUnion('type',[
  z.object({...base,type:z.literal('REACT'),starter:z.string(),rubric:z.array(text).min(3)}),
 ])
 export const bugJudgement=z.object({obvious:z.boolean(),reason:text.max(300)})
-export const reviewResult=z.object({review:text.max(1500),question:text.max(300)})
+export const reviewResult=z.object({review:text.max(1500),question:text.max(300),weakness:z.string().trim().max(200).default('')})
+export const explanationResult=z.object({understood:z.boolean(),feedback:text.max(800)})
 export const rubricResult=z.object({items:z.array(z.object({name:text,passed:z.boolean()})).min(1)})
 export const reactReview=reviewResult.extend(rubricResult.shape)
 export const hintResult=z.object({hint:text.max(500),focus:text.max(200)})

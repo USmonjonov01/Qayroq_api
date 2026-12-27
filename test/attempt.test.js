@@ -23,8 +23,10 @@ const makePrisma = () => {
     },
     attempt: {
       create: async ({ data }) => { const row = { id: `attempt-${state.attempts.length+1}`, ...data }; state.attempts.push(row); return row },
+      findUnique: async ({ where }) => ({ ...state.attempts.find((a) => a.id === where.id), assignment: state.assignment }),
+      update: async ({ where, data }) => Object.assign(state.attempts.find((a) => a.id === where.id), data),
       updateMany: async ({ where, data }) => {
-        const row = state.attempts.find((a) => a.id === where.id && a.assignmentId === where.assignmentId && a.explanation === null)
+        const row = state.attempts.find((a) => a.id === where.id && a.assignmentId === where.assignmentId && !a.feedback)
         if (!row) return { count: 0 }
         Object.assign(row, data)
         return { count: 1 }
@@ -62,7 +64,9 @@ test('a later correct retry is stored separately and completes assignment', asyn
 test('solution explanation is attached to the exact attempt', async () => {
   const { prisma, state } = makePrisma()
   state.attempts.push({ id: 'attempt-9', assignmentId: 'assignment-1', explanation: null })
-  const service = createAttemptService({ prisma, ai: {} })
+  const ai = { askJson: async () => ({ data: { understood: true, feedback: 'To‘g‘ri.' } }) }
+  const service = createAttemptService({ prisma, ai })
   await service.explain('assignment-1', 'Men reduce ishlatdim, chunki yig‘indi kerak.', 'attempt-9')
   assert.equal(state.attempts[0].explanation, 'Men reduce ishlatdim, chunki yig‘indi kerak.')
+  assert.equal(state.attempts[0].feedback, 'To‘g‘ri.')
 })
