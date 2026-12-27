@@ -7,6 +7,7 @@ export const createTaskRoutes = (deps) => {
   const router = express.Router()
   router.get('/today', controller.today)
   router.post('/test-set', controller.generateTestSet)
+  router.post('/today/generate', controller.generateToday)
   router.get('/tasks/:id', validate({ params: idParams }), controller.getOne)
   router.post('/tasks/:id/start', validate({ params: idParams }), controller.start)
   router.post('/tasks/:id/pause', validate({ params: idParams }), controller.pause)

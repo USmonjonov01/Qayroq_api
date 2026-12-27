@@ -1,11 +1,14 @@
 import { runTests } from '../../runner/run.js'
 import { explanationResult, hintResult, reactReview, reviewResult } from '../../schemas/ai.js'
 import { sessionSeconds } from '../task/task.timer.js'
-import { buildExplainPrompt, buildReviewPrompt, EXPLAIN_SYSTEM, HINT_SYSTEM, REVIEW_SYSTEM } from './attempt.prompts.js'
+import { buildExplainPrompt, buildHintPrompt, buildReviewPrompt, EXPLAIN_SYSTEM, HINT_SYSTEM, REVIEW_SYSTEM } from './attempt.prompts.js'
 import { nextSkill, normalizeOutput } from './attempt.rules.js'
+import { describeCodeState } from './hint.context.js'
+import { createHintQuota } from './hint.quota.js'
 const FALLBACK={review:"AI izohi olinmadi. Natija testlar bo'yicha.",question:"Nega aynan shu yechimni tanladingiz?"}
 const httpError=(status,message)=>Object.assign(new Error(message),{status})
-export const createAttemptService=({prisma,ai})=>{
+export const createAttemptService=({prisma,ai,timeZone})=>{
+ const quota=createHintQuota({prisma,timeZone})
  const askReview=(schema,input)=>ai.askJson({purpose:'REVIEW',schema,system:REVIEW_SYSTEM,prompt:buildReviewPrompt(input)})
  const testResults=async(task,answer)=>{
   if(task.type==='OUTPUT')return [{name:'Kutilgan console.log chiqishi',passed:normalizeOutput(answer)===normalizeOutput(task.solution),hidden:false}]
@@ -26,14 +29,24 @@ export const createAttemptService=({prisma,ai})=>{
  }
  return {
   async hint(id,answer=''){
-   const assignment=await prisma.assignment.findUnique({where:{id},include:{task:true}})
+   const assignment=await prisma.assignment.findUnique({where:{id},include:{task:{include:{testCases:true}}}})
    if(!assignment)throw httpError(404,'Topshiriq topilmadi')
    if(assignment.status==='DONE')throw httpError(409,'Topshiriq allaqachon yakunlangan.')
    if(!assignment.sessionStartedAt)throw httpError(409,'Avval topshiriqni boshlang.')
-   const {data}=await ai.askJson({purpose:'REVIEW',schema:hintResult,system:HINT_SYSTEM,prompt:`Topshiriq: ${assignment.task.title}\nTalab: ${assignment.task.description}\nBoshlang'ich kod: ${assignment.task.starter}\nO'quvchi kodi:\n${answer||'(hali kod yozilmagan)'}\nOldin berilgan ishoralar: ${JSON.stringify(assignment.sessionHints??[])}\nYangi bitta ishora ber.`})
-   const hints=[...(assignment.sessionHints??[]),{hint:data.hint,focus:data.focus,createdAt:new Date().toISOString()}]
-   await prisma.assignment.update({where:{id},data:{sessionHints:hints}})
-   return {hint:data.hint,focus:data.focus,count:hints.length}
+   const taken=await quota.take()
+   if(!taken)throw httpError(429,'Bugungi 3 ta ishora tugadi. Ertaga yangilanadi.')
+   try{
+    const {task}=assignment
+    const state=await describeCodeState(task,answer)
+    const {data}=await ai.askJson({purpose:'REVIEW',schema:hintResult,system:HINT_SYSTEM,
+     prompt:buildHintPrompt({task,answer,state,hints:assignment.sessionHints??[]})})
+    const hints=[...(assignment.sessionHints??[]),{hint:data.hint,focus:data.focus,createdAt:new Date().toISOString()}]
+    await prisma.assignment.update({where:{id},data:{sessionHints:hints}})
+    return {hint:data.hint,focus:data.focus,count:hints.length,left:await quota.left()}
+   }catch(error){
+    await quota.giveBack(taken)
+    throw error
+   }
   },
   async submit(id,{answer,leaves=0,pastes=0},now=new Date()){
    const assignment=await prisma.assignment.findUnique({where:{id},include:{task:{include:{testCases:true}}}})

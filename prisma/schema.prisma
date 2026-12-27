@@ -119,6 +119,12 @@ model Skill {
   updatedAt DateTime @updatedAt
 }
 
+// Kunlik ishora limiti.
+model HintUsage {
+  date  DateTime @id @db.Date
+  count Int      @default(0)
+}
+
 model Verdict {
   date      DateTime @id @db.Date
   text      String

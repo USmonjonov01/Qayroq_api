@@ -9,9 +9,9 @@ import { createAttemptRoutes } from './modules/attempt/attempt.routes.js'
 import { createStatsRoutes } from './modules/stats/stats.routes.js'
 import { createTaskRoutes } from './modules/task/task.routes.js'
 
-export const createApp = ({ env, prisma, ai = createAiRouter({ providers: createProviders(env), prisma }) }) => {
+export const createApp = ({ env, prisma, ai = createAiRouter({ providers: createProviders(env), prisma }), daily = null }) => {
   const app = express()
-  const deps = { prisma, ai, timeZone: env.TIMEZONE }
+  const deps = { prisma, ai, daily, timeZone: env.TIMEZONE }
 
   app.disable('x-powered-by')
   const allowedOrigins = env.FRONTEND_URL.split(',').map((url) => new URL(url.trim()).origin)

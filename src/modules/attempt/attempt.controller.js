@@ -2,7 +2,7 @@ import { todayIn } from '../task/task.service.js'
 import { toTaskView } from '../task/task.view.js'
 import { createAttemptService } from './attempt.service.js'
 export const createAttemptController=({prisma,ai,timeZone})=>{
- const service=createAttemptService({prisma,ai})
+ const service=createAttemptService({prisma,ai,timeZone})
  // O'tilmaguncha yashirin test nomi ko'rsatilmaydi: nomning o'zi javobni aytib qo'yadi.
  const mask=(tests,passed)=>passed?tests:tests.map((t,i)=>t.hidden?{...t,name:`Yashirin test ${i+1}`}:t)
  const sendResult=async(res,id)=>{
