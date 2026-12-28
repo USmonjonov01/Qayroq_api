@@ -2,7 +2,8 @@
 export const SYSTEM = `Sen frontend dasturchi uchun mashq tuzuvchisan. U junior darajada; fundamental bilimini mustahkamlamoqchi.
 title, description, topic faqat o'zbek tilida (lotin) yozilsin, sarlavha ham inglizcha bo'lmasin. Kod va identifikatorlar ingliz tilida.
 ALGORITHM, OUTPUT va REVIEW faqat sof JavaScript: import, require, DOM, fetch, sana va tasodifiy son ishlatma.
-Kod haqiqiy qator uzilishlari bilan yozilsin.`
+Kod haqiqiy qator uzilishlari bilan yozilsin.
+description faqat NIMA qilish kerakligini aytsin: yechish usuli, metod yoki algoritm nomi, qadamlar va starter ichida yechimga ishora bo'lmasin.`
 
 const kyu = {
   8: '8 kyu: bitta oddiy amal yoki sikl',
