@@ -1,5 +1,6 @@
 import { runTests } from '../../runner/run.js'
 import { explanationResult, hintResult, reactReview, reviewResult } from '../../schemas/ai.js'
+import { revealsCode } from '../../schemas/teaching.js'
 import { sessionSeconds } from '../task/task.timer.js'
 import { buildExplainPrompt, buildHintPrompt, buildReviewPrompt, EXPLAIN_SYSTEM, HINT_SYSTEM, REVIEW_SYSTEM } from './attempt.prompts.js'
 import { nextSkill, normalizeOutput } from './attempt.rules.js'
@@ -20,7 +21,8 @@ export const createAttemptService=({prisma,ai,timeZone})=>{
   if(task.type==='REACT'){
    const {data}=await askReview(reactReview,input)
    const results=task.rubric.map((name,i)=>({name,passed:data.items[i]?.passed===true,hidden:false}))
-   return {results,review:data.review,question:data.question,weakness:data.weakness}
+   const safe=(value,fallback)=>revealsCode(value)?fallback:value
+   return {results,review:safe(data.review,"Mezonlardan qaysilari o'tmaganini ko'ring."),question:safe(data.question,'Nega aynan shu yechimni tanladingiz?'),weakness:safe(data.weakness,'')}
   }
   // Kodni tayyor testlar tekshiradi: AI chaqirilmaydi, javob darhol qaytadi.
   return {results:await testResults(task,answer)}
