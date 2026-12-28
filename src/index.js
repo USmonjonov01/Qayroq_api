@@ -1,8 +1,13 @@
 import { z, ZodError } from 'zod'
+import { createProviders } from './ai/providers/index.js'
+import { createAiRouter } from './ai/router.js'
 import { createApp } from './app.js'
 import { loadEnv } from './config/env.js'
+import { createDailyScheduler } from './jobs/scheduler.js'
+import { createVerdictJob } from './jobs/verdict.js'
 import { createPrisma } from './lib/prisma.js'
 import { hashPassword } from './modules/auth/auth.crypto.js'
+import { createTaskService } from './modules/task/task.service.js'
 
 let env
 try {
@@ -29,12 +34,26 @@ if (!existingAdmin) {
   console.log('Birinchi administrator hisobi yaratildi.')
 }
 
-const server = createApp({ env, prisma }).listen(env.PORT, (error) => {
+const ai = createAiRouter({ providers: createProviders(env), prisma })
+const daily = createDailyScheduler({ prisma, generator: createTaskService({ prisma, ai }), timeZone: env.TIMEZONE })
+
+const verdictJob = createVerdictJob({ prisma, ai, timeZone: env.TIMEZONE })
+
+const server = createApp({ env, prisma, ai, daily, verdictJob }).listen(env.PORT, (error) => {
   if (error) throw error
   console.log(`Qayroq backend: http://localhost:${env.PORT}`)
 })
 
+// Server uyg'onishi bilan va har 5 daqiqada tekshiradi: yangi kun boshlangan bo'lsa, to'plam yaratiladi.
+const tick = () => {
+  daily.ensure()
+  verdictJob.ensure()
+}
+tick()
+const timer = setInterval(tick, 5 * 60_000)
+
 const shutdown = () => {
+  clearInterval(timer)
   server.close(async () => {
     await prisma.$disconnect()
     process.exit(0)
