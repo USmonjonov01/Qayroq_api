@@ -4,6 +4,7 @@ import { createAiRouter } from './ai/router.js'
 import { createApp } from './app.js'
 import { loadEnv } from './config/env.js'
 import { createDailyScheduler } from './jobs/scheduler.js'
+import { createVerdictJob } from './jobs/verdict.js'
 import { createPrisma } from './lib/prisma.js'
 import { hashPassword } from './modules/auth/auth.crypto.js'
 import { createTaskService } from './modules/task/task.service.js'
@@ -36,14 +37,20 @@ if (!existingAdmin) {
 const ai = createAiRouter({ providers: createProviders(env), prisma })
 const daily = createDailyScheduler({ prisma, generator: createTaskService({ prisma, ai }), timeZone: env.TIMEZONE })
 
-const server = createApp({ env, prisma, ai, daily }).listen(env.PORT, (error) => {
+const verdictJob = createVerdictJob({ prisma, ai, timeZone: env.TIMEZONE })
+
+const server = createApp({ env, prisma, ai, daily, verdictJob }).listen(env.PORT, (error) => {
   if (error) throw error
   console.log(`Qayroq backend: http://localhost:${env.PORT}`)
 })
 
 // Server uyg'onishi bilan va har 5 daqiqada tekshiradi: yangi kun boshlangan bo'lsa, to'plam yaratiladi.
-daily.ensure()
-const timer = setInterval(() => daily.ensure(), 5 * 60_000)
+const tick = () => {
+  daily.ensure()
+  verdictJob.ensure()
+}
+tick()
+const timer = setInterval(tick, 5 * 60_000)
 
 const shutdown = () => {
   clearInterval(timer)

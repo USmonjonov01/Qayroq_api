@@ -17,4 +17,4 @@ export const explanationResult=z.object({understood:z.boolean(),feedback:text.ma
 export const rubricResult=z.object({items:z.array(z.object({name:text,passed:z.boolean()})).min(1)})
 export const reactReview=reviewResult.extend(rubricResult.shape)
 export const hintResult=z.object({hint:text.max(1200),focus:text.max(200)})
-export const verdictResult=z.object({text:text.max(600)})
+export const verdictResult=z.object({text:text.max(1200),weaknesses:z.array(z.object({position:z.number().int(),weakness:text.max(200)})).max(5).default([])})

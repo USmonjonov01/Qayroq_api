@@ -1,35 +1,35 @@
+import { dateLabel } from '../stats/stats.service.js'
 import { createHintQuota } from '../attempt/hint.quota.js'
-import { createTaskService, DAILY_PLAN, todayIn } from './task.service.js'
+import { DAILY_PLAN, todayIn } from './task.service.js'
 import { toTaskView } from './task.view.js'
 import { isStale, sessionSeconds } from './task.timer.js'
+const verdictView=(verdict,today,tasks)=>({
+ // Hammasi bajarilgan, xulosa hali yozilmagan: sahifa kutib turadi.
+ pending:tasks.length===DAILY_PLAN.length&&tasks.every((a)=>a.status==='DONE')&&verdict?.date.getTime()!==today.getTime(),
+ text:verdict?.text??"Xulosa bugungi topshiriqlar bajarilganda yoki kun oxirida chiqadi.",
+ label:!verdict||verdict.date.getTime()===today.getTime()?'Bugungi AI xulosasi':`${dateLabel(verdict.date)} kungi AI xulosasi`,
+})
 const include={task:{include:{testCases:{where:{hidden:false},take:3}}},attempts:{orderBy:{submittedAt:'desc'},take:1},_count:{select:{attempts:true}}}
-export const createTaskController=({prisma,timeZone,ai,daily=null})=>{
- const generator=createTaskService({prisma,ai})
+export const createTaskController=({prisma,timeZone,daily=null,verdictJob=null})=>{
  const quota=createHintQuota({prisma,timeZone})
  return {
   async today(_req,res){
    const today=todayIn(timeZone)
-   const [tasks,testTasks,unfinished,verdict]=await Promise.all([
+   verdictJob?.ensure()
+   const [tasks,unfinished,verdict]=await Promise.all([
     prisma.assignment.findMany({where:{date:today,isTest:false},include,orderBy:{position:'asc'}}),
-    prisma.assignment.findMany({where:{date:today,isTest:true},include,orderBy:{position:'asc'}}),
     prisma.assignment.findMany({where:{date:{lt:today},isTest:false,status:{not:'DONE'}},include,orderBy:[{date:'desc'},{position:'asc'}],take:50}),
     prisma.verdict.findFirst({orderBy:{date:'desc'}}),
    ])
    // To'plam to'liq bo'lmasa, sahifa ochilishi ham yaratishni boshlaydi.
    if(tasks.length<DAILY_PLAN.length)daily?.ensure()
    const generation=tasks.length<DAILY_PLAN.length?daily?.status():null
-   res.json({generating:generation?.generating??false,generationError:generation?.error??null,tasks:tasks.map((a)=>toTaskView(a,today)),testTasks:testTasks.map((a)=>toTaskView(a,today)),unfinished:unfinished.map((a)=>toTaskView(a,today)),verdict:{text:verdict?.text??"Hali xulosa yo'q. Avval topshiriqlarni yeching."}})
+   res.json({generating:generation?.generating??false,generationError:generation?.error??null,tasks:tasks.map((a)=>toTaskView(a,today)),unfinished:unfinished.map((a)=>toTaskView(a,today)),verdict:verdictView(verdict,today,tasks)})
   },
   // Javob kutilmaydi: yaratish bir necha daqiqa olishi mumkin.
   async generateToday(_req,res){
    daily?.ensure({force:true})
    res.status(202).json(daily?.status()??{generating:false,error:null})
-  },
-  async generateTestSet(_req,res){
-   const date=todayIn(timeZone)
-   const result=await generator.createTestSet(date)
-   const assignments=await prisma.assignment.findMany({where:{date,isTest:true},include,orderBy:{position:'asc'}})
-   res.status(result.failed.length?207:201).json({created:assignments.length-result.existing,failed:result.failed,testTasks:assignments.map((a)=>toTaskView(a,date))})
   },
   async getOne(req,res){
    const assignment=await prisma.assignment.findUnique({where:{id:req.valid.params.id},include:{...include,task:{include:{testCases:{where:{hidden:false},take:3}}}}})

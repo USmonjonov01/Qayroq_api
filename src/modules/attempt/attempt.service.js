@@ -5,7 +5,6 @@ import { buildExplainPrompt, buildHintPrompt, buildReviewPrompt, EXPLAIN_SYSTEM,
 import { nextSkill, normalizeOutput } from './attempt.rules.js'
 import { describeCodeState } from './hint.context.js'
 import { createHintQuota } from './hint.quota.js'
-const FALLBACK={review:"AI izohi olinmadi. Natija testlar bo'yicha.",question:"Nega aynan shu yechimni tanladingiz?"}
 const httpError=(status,message)=>Object.assign(new Error(message),{status})
 export const createAttemptService=({prisma,ai,timeZone})=>{
  const quota=createHintQuota({prisma,timeZone})
@@ -23,9 +22,8 @@ export const createAttemptService=({prisma,ai,timeZone})=>{
    const results=task.rubric.map((name,i)=>({name,passed:data.items[i]?.passed===true,hidden:false}))
    return {results,review:data.review,question:data.question,weakness:data.weakness}
   }
-  const results=await testResults(task,answer)
-  try{const {data}=await askReview(reviewResult,{...input,results});return {results,...data}}
-  catch(error){console.error('AI izohi olinmadi:',error.message);return {results,...FALLBACK}}
+  // Kodni tayyor testlar tekshiradi: AI chaqirilmaydi, javob darhol qaytadi.
+  return {results:await testResults(task,answer)}
  }
  return {
   async hint(id,answer=''){
@@ -61,10 +59,19 @@ export const createAttemptService=({prisma,ai,timeZone})=>{
    const skill=await prisma.skill.findUnique({where:{type:task.type}})
    const next=nextSkill(task.type,skill,{passed,seconds,minutes:task.minutes})
    await prisma.$transaction([
-    prisma.attempt.create({data:{assignmentId:id,answer,seconds,leaves,pastes,passed,testResults:graded.results,review:graded.review,question:graded.question,weakness:graded.weakness||null,hints:assignment.sessionHints??[]}}),
+    prisma.attempt.create({data:{assignmentId:id,answer,seconds,leaves,pastes,passed,testResults:graded.results,review:graded.review??null,question:graded.question??null,weakness:graded.weakness||null,hints:assignment.sessionHints??[]}}),
     prisma.assignment.update({where:{id},data:{status:passed?'DONE':'TODO',activeSeconds:0,sessionStartedAt:null,startedAt:null,sessionHints:[]}}),
     ...(passed && !assignment.isTest ? [prisma.skill.upsert({where:{type:task.type},create:{type:task.type,...next},update:next})] : []),
    ])
+  },
+  // Faqat so'ralganda ishlaydigan AI tahlili. Bir urinish uchun bir marta.
+  async analyze(id,attemptId){
+   const attempt=await prisma.attempt.findUnique({where:{id:attemptId},include:{assignment:{include:{task:true}}}})
+   if(!attempt||attempt.assignmentId!==id)throw httpError(404,'Urinish topilmadi')
+   if(attempt.review)return
+   const {task}=attempt.assignment
+   const {data}=await askReview(reviewResult,{task,answer:attempt.answer,seconds:attempt.seconds,leaves:attempt.leaves,pastes:attempt.pastes,hints:attempt.hints??[],results:attempt.testResults})
+   await prisma.attempt.update({where:{id:attemptId},data:{review:data.review,question:data.question,weakness:data.weakness||null}})
   },
   // Izoh avval saqlanadi: AI javob bermasa ham yo'qolmaydi va qayta yuborsa bo'ladi.
   async explain(id,explanation,attemptId){

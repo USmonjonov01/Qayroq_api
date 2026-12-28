@@ -1,4 +1,4 @@
-// Kunlik va alohida test to'plamlarini yaratish.
+// Kunlik to'plamni yaratish.
 import { Prisma } from '@prisma/client'
 import { bugJudgement, generatedTask } from '../../schemas/ai.js'
 import { buildJudgePrompt, buildPrompt, JUDGE_SYSTEM, SYSTEM } from './task.prompts.js'
@@ -41,13 +41,8 @@ export const createTaskService = ({ prisma, ai }) => {
     }
     throw new Error(`${type} topshirig'i ${MAX_TRIES} urinishda ham tayyor bo'lmadi:\n${reasons.join('\n')}`)
   }
-  const createSet = async (date, { isTest = false, onProgress = () => {} } = {}) => {
-    const existing = await prisma.assignment.findMany({
-      where: { date, isTest }, select: { position: true },
-    })
-    const basePosition = isTest
-      ? (Math.floor(Math.max(0, ...existing.map((a) => a.position)) / 100) + 1) * 100
-      : 0
+  const createDailySet = async (date, { onProgress = () => {} } = {}) => {
+    const existing = await prisma.assignment.findMany({ where: { date, isTest: false }, select: { position: true } })
     const taken = new Set(existing.map((a) => a.position))
     const skills = await prisma.skill.findMany()
     const recent = await prisma.task.findMany({
@@ -55,12 +50,12 @@ export const createTaskService = ({ prisma, ai }) => {
     })
     const avoid = recent.map((t) => t.title), failed = []
     for (const [index, type] of DAILY_PLAN.entries()) {
-      const position = basePosition + index + 1
+      const position = index + 1
       if (taken.has(position)) continue
       const level = skills.find((s) => s.type === type)?.level ?? START_LEVEL[type]
       try {
-        const task = await generateVerified({ type, level, avoid, offset: index + (isTest ? 20 : 0) })
-        await prisma.assignment.create({ data: { taskId: task.id, date, position, isTest } })
+        const task = await generateVerified({ type, level, avoid, offset: index })
+        await prisma.assignment.create({ data: { taskId: task.id, date, position } })
         avoid.push(task.title)
         onProgress({ position, type, level, title: task.title, provider: task.provider })
       } catch (error) {
@@ -70,8 +65,5 @@ export const createTaskService = ({ prisma, ai }) => {
     }
     return { existing: taken.size, failed }
   }
-  return {
-    createDailySet: (date, options = {}) => createSet(date, options),
-    createTestSet: (date, options = {}) => createSet(date, { ...options, isTest: true }),
-  }
+  return { createDailySet }
 }
