@@ -11,6 +11,8 @@ export const toTaskView=(assignment,today)=>{
  return {id:assignment.id,type:task.type.toLowerCase(),level:levelLabel(task.type,task.level),title:task.title,minutes:task.minutes,status:statusOf(assignment,today),
   spent:latest?.seconds??assignment.activeSeconds??null,description:isOutput?`${task.description}\n\n${task.starter}`:task.description,starter:isOutput?'':task.starter,
   examples:isOutput?[]:examples,format:isOutput?OUTPUT_FORMAT:null,
+  // Brauzerda ishga tushirish uchun. code: terminal shu kodni bajarmasligi kerak.
+  functionName:task.functionName??null,code:isOutput?task.starter:null,
   lastAnswer:latest?.answer??null,hints:assignment.sessionHints??[],
   attemptsCount:assignment._count?.attempts??(latest?1:0),canRetry:assignment.status!=='DONE'}
 }
