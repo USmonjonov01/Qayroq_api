@@ -1,6 +1,6 @@
-// Kodni himoyalangan alohida Node jarayonida ishga tushiradi:
-// bo'sh env (API kalitlar ko'rinmaydi), fayl va jarayon ruxsatisiz, vaqt va xotira chegarasi.
-// Eslatma: Node ruxsat modeli tarmoqni cheklamaydi; tarmoqdan vm konteksti to'sib turadi.
+// Kod alohida Node jarayonida cheklangan environment, fayl ruxsati, vaqt va xotira limiti bilan bajariladi.
+// MUHIM: node:vm xavfsizlik chegarasi emas va Node permission modeli tarmoqni izolyatsiya qilmaydi.
+// Ishonchsiz foydalanuvchi kodini production'da alohida OS/container sandbox ichida bajarish shart.
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
