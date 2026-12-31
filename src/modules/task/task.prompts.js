@@ -5,63 +5,45 @@ ALGORITHM, OUTPUT va REVIEW faqat sof JavaScript: import, require, DOM, fetch, s
 Kod haqiqiy qator uzilishlari bilan yozilsin.
 description faqat NIMA qilish kerakligini aytsin: yechish usuli, metod yoki algoritm nomi, qadamlar va starter ichida yechimga ishora bo'lmasin.`
 
-const kyu = {
-  8: '8 kyu: bitta oddiy amal yoki sikl',
-  7: '7 kyu: massiv va satr bilan bir-ikki qadamli masala',
-  6: '6 kyu: obyekt/Map bilan sanash, guruhlash, ikki bosqichli algoritm',
-  5: '5 kyu: rekursiya, closure, samaradorlik talab qiladigan algoritm',
-  4: '4 kyu: murakkab ma\'lumot tuzilmalari va optimallashtirish',
+// Qiyinlik mavzu ichida asta oshadi. Yangi mavzu yana 1-qadamdan boshlanadi.
+const STEPS = {
+  1: "Qadam 1/3 (juda oson): darsdagi misolni to'g'ridan-to'g'ri qo'llash. Bitta g'oya, 1-2 amal, tuzoq va murakkab chegaraviy holat yo'q.",
+  2: "Qadam 2/3 (oson): 2-3 amalni birlashtirish, bitta chegaraviy holat.",
+  3: "Qadam 3/3 (o'rta): shu mavzuning bitta nozik joyi va chegaraviy holatlar. Rekursiya yoki optimallashtirish talab qilinmasin.",
 }
-
-const outputLevel = {
-  1: 'sintaksis va turlar: o\'zgaruvchi, solishtirish, massiv metodlari',
-  2: 'scope, hoisting, closure, this',
-  3: 'event loop: Promise, setTimeout, async/await tartibi',
-}
-
-const reactLevel = {
-  1: 'bitta komponent: state, event, ro\'yxat',
-  2: 'useEffect, boshqariladigan forma, bir nechta komponent',
-  3: 'custom hook, useReducer, context yaratish',
-  4: 'route arxitekturasi, context va hooklar birgalikda',
-}
-
-const reviewLevel = {
-  1: 'chegaraviy holat (bo\'sh massiv, 0, manfiy son)',
-  2: 'mutatsiya, havola va nusxa, falsy qiymatlar',
-  3: 'closure, tartiblash va taqqoslashdagi nozik xatolar',
-}
-
-const pick = (table, level) => table[level] ?? table[Math.max(...Object.keys(table).map(Number))]
 
 const testsRule = `testCases: kamida 6 ta, ularning 3 tasi hidden: true (chegaraviy holatlar). input — argumentlar massivi, expected — JSON qiymat (undefined, NaN, funksiya bo'lmasin). Funksiya sinxron bo'lsin.`
 
 const rules = {
-  ALGORITHM: (level) => `type ALGORITHM. Daraja: ${kyu[level] ?? kyu[7]}.
+  ALGORITHM: () => `type ALGORITHM.
 functionName — yechim funksiyasining nomi. starter — faqat bo'sh funksiya. solution — to'liq to'g'ri funksiya.
 ${testsRule}`,
 
-  REVIEW: (level) => `type REVIEW. Xato turi: ${pick(reviewLevel, level)}.
-solution — to'g'ri funksiya. starter — ishonarli, toza ko'rinadigan, lekin bitta yashirin xatoli funksiya.
+  REVIEW: () => `type REVIEW.
+solution — to'g'ri funksiya. starter — ishonarli, toza ko'rinadigan, lekin bitta xatoli funksiya.
 Xato ochiq (hidden: false) testlarning hammasidan o'tsin va kamida bitta hidden testda yiqilsin.
 Kodda birorta ham izoh bo'lmasin, o'zgaruvchi nomlari bilan ham ishora qilma.
-Xato bir qarashda ko'rinmasin: ataylab qo'shilgan ortiqcha chaqiruv (masalan Math.abs) emas, tajribali dasturchi ham o'tkazib yuboradigan mantiqiy kamchilik bo'lsin. description funksiya nima qilishi kerakligini aytsin, xato qayerdaligini aytmasin.
+description funksiya nima qilishi kerakligini aytsin, xato qayerdaligini aytmasin.
 Kod talab qilingan hamma qadamni bajarsin: biror qadamni butunlay tashlab ketish xato hisoblanmaydi.
-Xato bitta nozik joyda bo'lsin (masalan > o'rniga >=, ?? o'rniga ||, slice chegarasi, reduce boshlang'ich qiymati) va qaytariladigan qiymatda ko'rinsin.
+Xato shu mavzuga oid bitta joyda bo'lsin va qaytariladigan qiymatda ko'rinsin.
 ${testsRule}`,
 
-  OUTPUT: (level) => `type OUTPUT. Mavzu darajasi: ${pick(outputLevel, level)}.
-starter — 8-20 qatorli, izohsiz kod; kamida 2 ta chalg'ituvchi joy bo'lsin (tur o'girilishi, havola, sort, parseInt kabi), javob bir qarashda aniq bo'lmasin. Faqat console.log bilan primitiv qiymat (son, satr, boolean, undefined) chiqarsin.
+  OUTPUT: (step) => `type OUTPUT.
+starter — ${step === 1 ? '4-8' : step === 2 ? '6-12' : '8-16'} qatorli, izohsiz kod${step === 1 ? ', bitta g\'oya, chalg\'ituvchi joy yo\'q' : ', shu mavzuga oid bitta chalg\'ituvchi joy'}. Faqat console.log bilan primitiv qiymat (son, satr, boolean, undefined) chiqarsin.
 description — "Bu kod nima chiqaradi?" kabi savol, kodni takrorlama. solution — kutilgan chiqish, har qator alohida.`,
 
-  REACT: (level) => `type REACT. Daraja: ${pick(reactLevel, level)}.
+  REACT: () => `type REACT.
 starter — faqat import, komponent nomi va bo'sh tana (TODO izohi bilan); state, handler va JSX ni o'quvchi yozadi, solution — to'liq yechim, rubric — kodni o'qib "ha/yo'q" deb tekshirsa bo'ladigan 3-6 ta aniq mezon.`,
 }
 
-export const buildPrompt = ({ type, level, avoid = [] }) =>
+export const buildPrompt = ({ type, topic, step, known = [], avoid = [] }) =>
   [
-    rules[type](level),
-    'minutes — yechishga beriladigan real vaqt. topic — qisqa mavzu nomi.',
+    rules[type](step),
+    `Mavzu: ${topic.title}. Topshiriq aynan shu mavzuni mashq qildirsin. ${topic.intro} ${topic.points.join(' ')}`,
+    STEPS[step],
+    known.length ? `O'quvchi oldin o'tgan mavzular: ${known.join(', ')}.` : "Bu o'quvchining birinchi mavzusi.",
+    "Yechish uchun shu va oldingi mavzulardan boshqa bilim kerak bo'lmasin.",
+    'minutes — yechishga beriladigan real vaqt. topic — mavzu nomi.',
     avoid.length ? `Bu topshiriqlarga o'xshamasin: ${avoid.join('; ')}` : '',
   ]
     .filter(Boolean)

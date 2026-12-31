@@ -1,3 +1,4 @@
+import { lessonFor } from '../../curriculum/index.js'
 export const levelLabel=(type,level)=>type==='ALGORITHM'?`${level} kyu`:`${level}-daraja`
 export const statusOf=(assignment,today)=>assignment.status==='DONE'?'done':assignment.date<today?'missed':'todo'
 // OUTPUT javobining o'zini ko'rsatib bo'lmaydi, shuning uchun yozish shakli boshqa kodda ko'rsatiladi.
@@ -14,5 +15,6 @@ export const toTaskView=(assignment,today)=>{
   // Brauzerda ishga tushirish uchun. code: terminal shu kodni bajarmasligi kerak.
   functionName:task.functionName??null,code:isOutput?task.starter:null,
   lastAnswer:latest?.answer??null,hints:assignment.sessionHints??[],
+  lesson:lessonFor(task),
   attemptsCount:assignment._count?.attempts??(latest?1:0),canRetry:assignment.status!=='DONE'}
 }
