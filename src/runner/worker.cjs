@@ -17,6 +17,11 @@ const PRELUDE = `
     if (__logs.length < 200) __logs.push(args.map(__format).join(' ').slice(0, 500))
   }
   var console = { log: __print, info: __print, warn: __print, error: __print }
+  var module = { exports: {} }
+  var exports = module.exports
+  var require = function () { throw new Error("require sandbox ichida o'chirilgan") }
+  var __filename = ''
+  var __dirname = ''
   var setTimeout = (callback, delay = 0, ...args) =>
     __timers.push({ id: __timers.length + 1, delay, callback, args, done: false })
   var clearTimeout = (id) => { if (__timers[id - 1]) __timers[id - 1].done = true }
@@ -44,13 +49,19 @@ const createContext = () => {
 
 const message = (error) => String((error && error.message) || error).slice(0, 300)
 
+const runCommonJs = (run, code, afterBody = '') =>
+  run(`(function(exports, require, module, __filename, __dirname) {
+${code}
+${afterBody}
+}).call(module.exports, exports, require, module, __filename, __dirname)`)
+
 const runTests = ({ code, functionName, inputs }) =>
   inputs.map((input) => {
     try {
       const run = createContext()
-      run(code)
+      runCommonJs(run, code, `; globalThis.__qayroqTask = ${functionName};`)
       const args = JSON.stringify(JSON.stringify(input))
-      const output = run(`JSON.stringify({ value: ${functionName}(...JSON.parse(${args})) })`)
+      const output = run(`JSON.stringify({ value: globalThis.__qayroqTask(...JSON.parse(${args})) })`)
       return { ok: true, output }
     } catch (error) {
       return { ok: false, error: message(error) }
@@ -60,7 +71,7 @@ const runTests = ({ code, functionName, inputs }) =>
 const runScript = ({ code }) => {
   try {
     const run = createContext()
-    run(code)
+    runCommonJs(run, code)
     for (let i = 0; i < 100 && run('__nextTimer()'); i += 1);
     return { ok: true, logs: JSON.parse(run('JSON.stringify(__logs)')) }
   } catch (error) {

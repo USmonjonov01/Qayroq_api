@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { createTaskService, todayIn } from '../src/modules/task/task.service.js'
 import { verifyTask } from '../src/modules/task/task.verify.js'
 import { runScript, runTests } from '../src/runner/run.js'
+import { createTaskController } from '../src/modules/task/task.controller.js'
 
 const cases = [
   { name: 'oddiy', input: [[1, 2]], expected: 3, hidden: false },
@@ -37,6 +38,17 @@ for (var i = 0; i < 2; i++) setTimeout(() => console.log(i), 0)
 console.log('b')`
   const result = await verifyTask({ type: 'OUTPUT', starter: code, solution: 'noto\'g\'ri' })
   assert.equal(result.task.solution, 'a\nb\nmicro\ntimeout\n2\n2')
+})
+
+test('OUTPUT CommonJS top-level this, exports va var scope ni saqlaydi', async () => {
+  const code = `'use strict'
+var localValue = 42
+console.log(this)
+console.log(module.exports === exports)
+console.log(typeof require)
+console.log(globalThis.localValue)`
+  const result = await runScript(code)
+  assert.deepEqual(result, { ok: true, logs: ['{}', 'true', 'function', 'undefined'] })
 })
 
 test('cheksiz sikl to\'xtatiladi', async () => {
@@ -121,4 +133,45 @@ test('yashirin xato ko\'zga tashlansa, hakam rad etadi', async () => {
   await createTaskService({ prisma, ai }).createDailySet(new Date())
 
   assert.deepEqual(saved.map((t) => t.status), ['REJECTED', 'VERIFIED'])
+})
+
+test('getOne Prisma include: take where ichida emas', async () => {
+  let query
+  const assignment = {
+    id: 'assignment-1',
+    date: new Date('2026-12-31T00:00:00.000Z'),
+    status: 'TODO',
+    activeSeconds: 0,
+    task: {
+      type: 'OUTPUT',
+      level: 1,
+      title: 'Runtime',
+      minutes: 5,
+      description: 'Kod natijasini toping',
+      starter: 'console.log(1)',
+      solution: '1',
+      testCases: [{ hidden: false, input: null, expected: null, name: 'namuna' }],
+    },
+    attempts: [],
+    _count: { attempts: 0 },
+  }
+  const controller = createTaskController({
+    prisma: {
+      assignment: {
+        findUnique: async (args) => {
+          query = args
+          return assignment
+        },
+      },
+    },
+    timeZone: 'Asia/Tashkent',
+    ai: {},
+  })
+  let response
+  await controller.getOne(
+    { valid: { params: { id: 'assignment-1' } } },
+    { json: (value) => { response = value }, status: () => ({ json: (value) => { response = value } }) },
+  )
+  assert.deepEqual(query.include.task.include.testCases, { where: { hidden: false }, take: 3 })
+  assert.equal(response.id, 'assignment-1')
 })

@@ -50,7 +50,8 @@ Xato bitta nozik joyda bo'lsin (masalan > o'rniga >=, ?? o'rniga ||, slice chega
 ${testsRule}`,
 
   OUTPUT: (level) => `type OUTPUT. Mavzu darajasi: ${pick(outputLevel, level)}.
-starter — 8-20 qatorli, izohsiz kod; kamida 2 ta chalg'ituvchi joy bo'lsin (tur o'girilishi, havola, sort, parseInt kabi), javob bir qarashda aniq bo'lmasin. Faqat console.log bilan primitiv qiymat (son, satr, boolean, undefined) chiqarsin.
+starter — 8-20 qatorli, izohsiz kod; kamida 2 ta chalg'ituvchi joy bo'lsin (tur o'girilishi, havola, sort, parseInt kabi), javob bir qarashda aniq bo'lmasin. Faqat console.log ishlatilsin. Primitiv qiymatlar va oddiy JSON-serializable obyektlar chiqishi mumkin; obyektlar Qayroq terminalida JSON ko'rinishida formatlanadi.
+Runtime CommonJS wrapper: top-level this — module.exports, exports va module mavjud, top-level var modul doirasida qoladi, require esa xavfsizlik uchun bloklangan. process, filesystem, network, DOM, fetch va import ishlatilmasin.
 description — "Bu kod nima chiqaradi?" kabi savol, kodni takrorlama. solution — kutilgan chiqish, har qator alohida.`,
 
   REACT: (level) => `type REACT. Daraja: ${pick(reactLevel, level)}.
