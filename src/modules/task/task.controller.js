@@ -1,4 +1,5 @@
 import { dateLabel } from '../stats/stats.service.js'
+import { courseView, loadDone } from '../../curriculum/index.js'
 import { createHintQuota } from '../attempt/hint.quota.js'
 import { DAILY_PLAN, todayIn } from './task.service.js'
 import { toTaskView } from './task.view.js'
@@ -16,15 +17,16 @@ export const createTaskController=({prisma,timeZone,daily=null,verdictJob=null})
   async today(_req,res){
    const today=todayIn(timeZone)
    verdictJob?.ensure()
-   const [tasks,unfinished,verdict]=await Promise.all([
+   const [tasks,unfinished,verdict,done]=await Promise.all([
     prisma.assignment.findMany({where:{date:today,isTest:false},include,orderBy:{position:'asc'}}),
     prisma.assignment.findMany({where:{date:{lt:today},isTest:false,status:{not:'DONE'}},include,orderBy:[{date:'desc'},{position:'asc'}],take:50}),
     prisma.verdict.findFirst({orderBy:{date:'desc'}}),
+    loadDone(prisma),
    ])
    // To'plam to'liq bo'lmasa, sahifa ochilishi ham yaratishni boshlaydi.
    if(tasks.length<DAILY_PLAN.length)daily?.ensure()
    const generation=tasks.length<DAILY_PLAN.length?daily?.status():null
-   res.json({generating:generation?.generating??false,generationError:generation?.error??null,tasks:tasks.map((a)=>toTaskView(a,today)),unfinished:unfinished.map((a)=>toTaskView(a,today)),verdict:verdictView(verdict,today,tasks)})
+   res.json({course:courseView(done),generating:generation?.generating??false,generationError:generation?.error??null,tasks:tasks.map((a)=>toTaskView(a,today)),unfinished:unfinished.map((a)=>toTaskView(a,today)),verdict:verdictView(verdict,today,tasks)})
   },
   // Javob kutilmaydi: yaratish bir necha daqiqa olishi mumkin.
   async generateToday(_req,res){
