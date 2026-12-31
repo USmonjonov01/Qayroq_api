@@ -19,7 +19,7 @@ const PRELUDE = `
   var console = { log: __print, info: __print, warn: __print, error: __print }
   var module = { exports: {} }
   var exports = module.exports
-  var require = function () { throw new Error('require sandbox ichida o\'chirilgan') }
+  var require = function () { throw new Error("require sandbox ichida o'chirilgan") }
   var __filename = ''
   var __dirname = ''
   var setTimeout = (callback, delay = 0, ...args) =>
