@@ -27,10 +27,11 @@ export const courseView = (done) =>
   }))
 
 export const lessonFor = (task) => {
-  const topic = TRACKS[trackOf(task.type)].topics.find((item) => item.title === task.topic)
-  if (!topic) return null
-  const { title, intro, points, examples, videos, doc } = topic
-  return { title, intro, points, examples, videos, doc }
+  const { topics } = TRACKS[trackOf(task.type)]
+  const index = topics.findIndex((item) => item.title === task.topic)
+  if (index === -1) return null
+  const { title, intro, points, examples, videos, doc } = topics[index]
+  return { title, number: index + 1, total: topics.length, intro, points, examples, videos, doc }
 }
 
 export const loadDone = (prisma) =>

@@ -17,6 +17,7 @@ test('mavzu yetarli yechilgandan keyingina almashadi va qadam asta oshadi', () =
 test('yo\'ldan tashqaridagi eski mavzuda dars yo\'q', () => {
   assert.equal(lessonFor({ type: 'ALGORITHM', topic: 'eski' }), null)
   assert.equal(lessonFor({ type: 'OUTPUT', topic: first.title }).title, first.title)
+  assert.equal(lessonFor({ type: 'OUTPUT', topic: second.title }).number, 2)
 })
 
 test('darslardagi har bir JavaScript misoli aytilgan natijani chiqaradi', async () => {
