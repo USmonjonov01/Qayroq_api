@@ -1,9 +1,9 @@
 import { todayIn } from '../task/task.service.js'
 import { levelLabel } from '../task/task.view.js'
+import { START } from '../attempt/attempt.rules.js'
 import { buildStamps, buildStats, dateLabel } from './stats.service.js'
 import { buildWeaknesses } from './stats.weakness.js'
 const TYPES=['ALGORITHM','OUTPUT','REACT','REVIEW']
-const START={ALGORITHM:8,OUTPUT:1,REACT:1,REVIEW:1}
 export const createStatsController = ({prisma,timeZone}) => {
   const loadAssignments=()=>prisma.assignment.findMany({
     where:{isTest:false},

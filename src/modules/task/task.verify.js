@@ -54,11 +54,22 @@ const verifyReview = async (task) => {
   return { ok: true, task }
 }
 
+const isObjectLine = (line) => {
+  try {
+    const value = JSON.parse(line)
+    return value !== null && typeof value === 'object'
+  } catch {
+    return false
+  }
+}
+
 // To'g'ri javobni AI emas, kodning haqiqiy natijasi belgilaydi.
 const verifyOutput = async (task) => {
   const result = await runScript(task.starter)
   if (!result.ok) return fail(`Kod xato berdi: ${result.error}`)
   if (result.logs.length === 0) return fail('Kod hech narsa chiqarmadi')
+  // Obyekt yoki massiv chiqishi muhitga bog'liq: this yozilsa, sandbox ichki nomlari ko'rinib qoladi.
+  if (result.logs.some(isObjectLine)) return fail('Kod obyekt yoki massiv chiqaryapti')
   return { ok: true, task: { ...task, solution: result.logs.join('\n') } }
 }
 

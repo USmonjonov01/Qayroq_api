@@ -11,20 +11,19 @@ export const trackOf = (type) => (type === 'REACT' ? 'react' : 'js')
 const passedOn = (done, track, title) =>
   done.filter(({ task }) => task && task.topic === title && trackOf(task.type) === track).length
 
-// Birinchi tugallanmagan mavzu. Hammasi tugagan bo'lsa, oxirgisida qoladi.
-export const currentTopic = (track, done) => {
-  const { topics, need } = TRACKS[track]
-  let index = topics.findIndex((topic) => passedOn(done, track, topic.title) < need)
-  if (index === -1) index = topics.length - 1
-  const passed = passedOn(done, track, topics[index].title)
-  return { topic: topics[index], index, passed, need, step: Math.min(3, 1 + Math.floor((passed * 2) / need)) }
-}
+// Darajadan ancha past mavzular o'tkazib yuboriladi: 6 kyu odam turlardan qayta boshlamaydi.
+const floorOf = (track, kyu) =>
+  track === 'js' ? Math.max(0, TRACKS.js.topics.findIndex((topic) => topic.kyu <= kyu + 1)) : 0
 
-export const courseView = (done) =>
-  Object.fromEntries(Object.keys(TRACKS).map((track) => {
-    const { topic, index, passed, need } = currentTopic(track, done)
-    return [track, { title: topic.title, number: index + 1, total: TRACKS[track].topics.length, passed: Math.min(passed, need), need }]
-  }))
+// Birinchi tugallanmagan mavzu. Yechilgan eng uzoq mavzudan orqaga qaytilmaydi.
+export const currentTopic = (track, done, kyu = 8) => {
+  const { topics, need } = TRACKS[track]
+  const reached = topics.reduce((last, topic, i) => (passedOn(done, track, topic.title) ? i : last), 0)
+  const from = Math.max(floorOf(track, kyu), reached)
+  let index = topics.findIndex((topic, i) => i >= from && passedOn(done, track, topic.title) < need)
+  if (index === -1) index = topics.length - 1
+  return { topic: topics[index], index }
+}
 
 export const lessonFor = (task) => {
   const { topics } = TRACKS[trackOf(task.type)]

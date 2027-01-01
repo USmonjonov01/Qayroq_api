@@ -1,5 +1,4 @@
 import { dateLabel } from '../stats/stats.service.js'
-import { courseView, loadDone } from '../../curriculum/index.js'
 import { createHintQuota } from '../attempt/hint.quota.js'
 import { DAILY_PLAN, todayIn } from './task.service.js'
 import { toTaskView } from './task.view.js'
@@ -10,23 +9,22 @@ const verdictView=(verdict,today,tasks)=>({
  text:verdict?.text??"Xulosa bugungi topshiriqlar bajarilganda yoki kun oxirida chiqadi.",
  label:!verdict||verdict.date.getTime()===today.getTime()?'Bugungi AI xulosasi':`${dateLabel(verdict.date)} kungi AI xulosasi`,
 })
-const include={task:{include:{testCases:{where:{hidden:false},take:3}}},attempts:{orderBy:{submittedAt:'desc'},take:1},_count:{select:{attempts:true}}}
+const include={task:{include:{testCases:{where:{hidden:false},take:3}}},attempts:{orderBy:{submittedAt:'desc'}},_count:{select:{attempts:true}}}
 export const createTaskController=({prisma,timeZone,daily=null,verdictJob=null})=>{
  const quota=createHintQuota({prisma,timeZone})
  return {
   async today(_req,res){
    const today=todayIn(timeZone)
    verdictJob?.ensure()
-   const [tasks,unfinished,verdict,done]=await Promise.all([
+   const [tasks,unfinished,verdict]=await Promise.all([
     prisma.assignment.findMany({where:{date:today,isTest:false},include,orderBy:{position:'asc'}}),
     prisma.assignment.findMany({where:{date:{lt:today},isTest:false,status:{not:'DONE'}},include,orderBy:[{date:'desc'},{position:'asc'}],take:50}),
     prisma.verdict.findFirst({orderBy:{date:'desc'}}),
-    loadDone(prisma),
    ])
    // To'plam to'liq bo'lmasa, sahifa ochilishi ham yaratishni boshlaydi.
    if(tasks.length<DAILY_PLAN.length)daily?.ensure()
    const generation=tasks.length<DAILY_PLAN.length?daily?.status():null
-   res.json({course:courseView(done),generating:generation?.generating??false,generationError:generation?.error??null,tasks:tasks.map((a)=>toTaskView(a,today)),unfinished:unfinished.map((a)=>toTaskView(a,today)),verdict:verdictView(verdict,today,tasks)})
+   res.json({generating:generation?.generating??false,generationError:generation?.error??null,tasks:tasks.map((a)=>toTaskView(a,today)),unfinished:unfinished.map((a)=>toTaskView(a,today)),verdict:verdictView(verdict,today,tasks)})
   },
   // Javob kutilmaydi: yaratish bir necha daqiqa olishi mumkin.
   async generateToday(_req,res){
