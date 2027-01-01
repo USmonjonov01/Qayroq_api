@@ -49,7 +49,7 @@ export const createAttemptService=({prisma,ai,timeZone})=>{
    }
   },
   async submit(id,{answer,leaves=0,pastes=0},now=new Date()){
-   const assignment=await prisma.assignment.findUnique({where:{id},include:{task:{include:{testCases:true}}}})
+   const assignment=await prisma.assignment.findUnique({where:{id},include:{task:{include:{testCases:true}},attempts:{select:{seconds:true}}}})
    if(!assignment)throw httpError(404,'Topshiriq topilmadi')
    if(!assignment.startedAt)throw httpError(409,'Avval topshiriqni boshlang')
    if(assignment.status==='DONE')throw httpError(409,'Topshiriq muvaffaqiyatli yakunlangan.')
@@ -59,7 +59,9 @@ export const createAttemptService=({prisma,ai,timeZone})=>{
    const graded=await grade({task,answer,seconds,leaves,pastes,hints:assignment.sessionHints??[]})
    const passed=graded.results.length>0&&graded.results.every((r)=>r.passed)
    const skill=await prisma.skill.findUnique({where:{type:task.type}})
-   const next=nextSkill(task.type,skill,{passed,seconds,minutes:task.minutes})
+   // Tez topshirib, qayta urinish "vaqtida ulgurdi" bo'lib qolmasin.
+   const total=seconds+(assignment.attempts??[]).reduce((sum,a)=>sum+a.seconds,0)
+   const next=nextSkill(task.type,skill,{passed,seconds:total,minutes:task.minutes})
    await prisma.$transaction([
     prisma.attempt.create({data:{assignmentId:id,answer,seconds,leaves,pastes,passed,testResults:graded.results,review:graded.review??null,question:graded.question??null,weakness:graded.weakness||null,hints:assignment.sessionHints??[]}}),
     prisma.assignment.update({where:{id},data:{status:passed?'DONE':'TODO',activeSeconds:0,sessionStartedAt:null,startedAt:null,sessionHints:[]}}),

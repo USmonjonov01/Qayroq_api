@@ -1,5 +1,5 @@
 // Baholash va daraja qoidalari. O'zgartirmoqchi bo'lsangiz, shu fayl.
-const START = { ALGORITHM: 8, OUTPUT: 1, REACT: 1, REVIEW: 1 }
+export const START = { ALGORITHM: 8, OUTPUT: 1, REACT: 1, REVIEW: 1 }
 // ALGORITHM da kyu kamayishi = o'sish (8 -> 4).
 const LIMIT = { ALGORITHM: 4, OUTPUT: 3, REACT: 4, REVIEW: 3 }
 

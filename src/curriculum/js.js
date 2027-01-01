@@ -1,6 +1,5 @@
 // JavaScript yo'li: ALGORITHM, OUTPUT va REVIEW topshiriqlari shu tartibda boradi.
 // Misollardagi output test bilan tekshiriladi (test/curriculum.test.js).
-const playlist = { title: "JavaScript darslari (o'zbekcha pleylist)", url: 'https://www.youtube.com/playlist?list=PLNS3PujVHR-ay0HpqbsPWccgEhJZk6K9u', lang: 'uz' }
 const uz = (title, id) => ({ title, url: `https://www.youtube.com/watch?v=${id}`, lang: 'uz' })
 const en = (title, id) => ({ title, url: `https://www.youtube.com/watch?v=${id}`, lang: 'en' })
 const doc = (title, slug) => ({ title, url: `https://uz.javascript.info/${slug}` })
@@ -16,7 +15,7 @@ export const JS_TOPICS = [
       ex('== va ===', "console.log(0 == '')\nconsole.log(0 === '')", 'true\nfalse', "Doim === ishlating."),
       ex('?? va ||', "const count = 0\nconsole.log(count || 10)\nconsole.log(count ?? 10)", '10\n0', "|| nolni ham bo'sh deb biladi, ?? faqat null va undefined ni."),
     ],
-    videos: [playlist], doc: doc("Ma'lumot turlari", 'types'),
+    videos: [en('== va === farqi', '9wECJ3nUwNo')], doc: doc("Ma'lumot turlari", 'types'),
   },
   {
     title: 'Shart va sikllar', kyu: 8,
@@ -27,7 +26,7 @@ export const JS_TOPICS = [
       ex('Juftlarni sanash', "let count = 0\nfor (const n of [1, 2, 3, 4]) {\n  if (n % 2 === 0) count++\n}\nconsole.log(count)", '2', '% qoldiqni beradi.'),
       ex('break', "for (const n of [3, 7, 9]) {\n  if (n > 5) {\n    console.log(n)\n    break\n  }\n}", '7', 'Birinchi topilganda to\'xtaydi.'),
     ],
-    videos: [playlist], doc: doc('while va for', 'while-for'),
+    videos: [en('JavaScript sikllari', 's9wW2PpJsmQ')], doc: doc('while va for', 'while-for'),
   },
   {
     title: 'Funksiyalar', kyu: 8,
@@ -38,7 +37,7 @@ export const JS_TOPICS = [
       ex('Standart qiymat', "const hello = (name = 'mehmon') => `Salom, ${name}`\nconsole.log(hello())\nconsole.log(hello(null))", 'Salom, mehmon\nSalom, null', 'null ham qiymat.'),
       ex('Funksiya argument sifatida', "const run = (fn, x) => fn(x)\nconsole.log(run((n) => n + 1, 5))", '6', 'map, filter shunday ishlaydi.'),
     ],
-    videos: [uz('Functions', 'BLItSQ30JqI'), playlist], doc: doc('Funksiyalar', 'function-basics'),
+    videos: [uz('Funksiyalar', 'BLItSQ30JqI'), en('JavaScript funksiyalari', 'N8ap4k_1QEQ')], doc: doc('Funksiyalar', 'function-basics'),
   },
   {
     title: 'Satrlar', kyu: 8,
@@ -49,7 +48,7 @@ export const JS_TOPICS = [
       ex('Teskari aylantirish', "console.log('abc'.split('').reverse().join(''))", 'cba', 'split, reverse, join.'),
       ex('slice', "console.log('qayroq'.slice(0, 3))\nconsole.log('qayroq'.slice(-3))", 'qay\nroq', 'Manfiy son oxiridan sanaydi.'),
     ],
-    videos: [playlist], doc: doc('Satrlar', 'string'),
+    videos: [en('slice va split', 'HEdikBHsMag')], doc: doc('Satrlar', 'string'),
   },
   {
     title: 'Massiv asoslari', kyu: 7,
@@ -60,7 +59,7 @@ export const JS_TOPICS = [
       ex('slice va splice', "const a = [1, 2, 3]\nconsole.log(a.slice(1).join(), a.length)\na.splice(1)\nconsole.log(a.length)", '2,3 3\n1', 'splice kesib oladi.'),
       ex('Oxirgi element', "const a = [4, 5, 6]\nconsole.log(a.at(-1))\nconsole.log(a[a.length])", '6\nundefined', 'Indeks 0 dan boshlanadi.'),
     ],
-    videos: [uz('Array (massivlar) haqida', 'Q_HBl437i5o'), playlist], doc: doc('Massivlar', 'array'),
+    videos: [uz('Massivlar haqida', 'Q_HBl437i5o')], doc: doc('Massivlar', 'array'),
   },
   {
     title: 'map, filter, find', kyu: 7,
@@ -71,7 +70,7 @@ export const JS_TOPICS = [
       ex('find topa olmasa', "console.log([1, 2].find((x) => x > 5))\nconsole.log([1, 2].filter((x) => x > 5).length)", 'undefined\n0', 'find undefined, filter bo\'sh massiv.'),
       ex('map + parseInt tuzog\'i', "console.log(['1', '2', '3'].map(parseInt).join())", '1,NaN,NaN', 'map indeksni ham uzatadi.'),
     ],
-    videos: [en('Map, Filter va Reduce', '8MoElay6dWU'), playlist], doc: doc('Massiv metodlari', 'array-methods'),
+    videos: [en('map, filter va reduce', '8MoElay6dWU')], doc: doc('Massiv metodlari', 'array-methods'),
   },
   {
     title: 'reduce', kyu: 7,
@@ -82,7 +81,7 @@ export const JS_TOPICS = [
       ex('Eng kattasi', "console.log([4, 9, 2].reduce((max, x) => (x > max ? x : max), -Infinity))", '9', 'Har qadamda kattasi qoladi.'),
       ex("Bo'sh massiv", "console.log([].reduce((s, x) => s + x, 0))", '0', 'Boshlang\'ich qiymat qutqaradi.'),
     ],
-    videos: [en('Map, Filter va Reduce', '8MoElay6dWU')], doc: doc('Massiv metodlari', 'array-methods'),
+    videos: [en('reduce asoslari', 'Wl98eZpkp-c')], doc: doc('Massiv metodlari', 'array-methods'),
   },
   {
     title: 'Obyektlar bilan sanash va guruhlash', kyu: 7,
@@ -93,7 +92,7 @@ export const JS_TOPICS = [
       ex('Guruhlash', "const groups = {}\nfor (const n of [1, 2, 3]) {\n  const key = n % 2 ? 'toq' : 'juft'\n  ;(groups[key] ||= []).push(n)\n}\nconsole.log(groups['toq'].join())", '1,3', 'Kalit bo\'lmasa, avval bo\'sh massiv.'),
       ex('entries', "for (const [k, v] of Object.entries({ x: 1, y: 2 })) console.log(k + v)", 'x1\ny2', 'Juftlik bo\'lib keladi.'),
     ],
-    videos: [playlist], doc: doc('Obyektlar', 'object'),
+    videos: [en('reduce bilan guruhlash', 'iBGUyPwm_dM')], doc: doc('Obyektlar', 'object'),
   },
   {
     title: 'Havola va nusxa', kyu: 7,
@@ -104,7 +103,7 @@ export const JS_TOPICS = [
       ex('Sayoz nusxa', "const a = { list: [1] }\nconst b = { ...a }\nb.list.push(2)\nconsole.log(a.list.length)", '2', 'Ichki massiv hali umumiy.'),
       ex('Tenglik', "console.log([1] === [1])", 'false', 'Havolalar boshqa.'),
     ],
-    videos: [playlist], doc: doc("Obyektni nusxalash", 'object-copy'),
+    videos: [en('Havola va qiymat', '-hBJz2PPIVE')], doc: doc("Obyektni nusxalash", 'object-copy'),
   },
   {
     title: 'Closure va scope', kyu: 6,
@@ -115,7 +114,7 @@ export const JS_TOPICS = [
       ex('var tuzog\'i', "const f = []\nfor (var i = 0; i < 3; i++) f.push(() => i)\nconsole.log(f[0]())", '3', 'Bitta umumiy i.'),
       ex('let bilan', "const f = []\nfor (let i = 0; i < 3; i++) f.push(() => i)\nconsole.log(f[0]())", '0', 'Har aylanishda yangi i.'),
     ],
-    videos: [en('Closures 13 daqiqada', '47SPG8TvUXA')], doc: doc("O'zgaruvchi doirasi, yopilish", 'closure'),
+    videos: [en('Closure 7 daqiqada', '3a0I8ICR1Vg')], doc: doc("O'zgaruvchi doirasi, yopilish", 'closure'),
   },
   {
     title: 'Asinxronlik va event loop', kyu: 6,
@@ -126,6 +125,6 @@ export const JS_TOPICS = [
       ex('await', "async function run() {\n  console.log(1)\n  await null\n  console.log(3)\n}\nrun()\nconsole.log(2)", '1\n2\n3', 'await funksiyani vaqtincha qoldiradi.'),
       ex('async natijasi', "const get = async () => 5\nconsole.log(get() instanceof Promise)\nget().then((v) => console.log(v))", 'true\n5', 'async doim Promise qaytaradi.'),
     ],
-    videos: [en('Event loop qanday ishlaydi', 'WNrHrwm1wkU')], doc: doc('Event loop', 'event-loop'),
+    videos: [en('Event loop nima?', '8aGhZQkoFbQ')], doc: doc('Event loop', 'event-loop'),
   },
 ]

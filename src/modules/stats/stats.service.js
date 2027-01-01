@@ -5,6 +5,8 @@ export const dateLabel = (date) => `${date.getUTCDate()}-${MONTHS[date.getUTCMon
 const daysAgo = (today, n) => new Date(today.getTime() - n * DAY)
 const average = (numbers) => numbers.length ? numbers.reduce((a,b)=>a+b,0)/numbers.length : 0
 const latest = (a) => a.attempts?.[0] ?? a.attempt ?? null
+// Bitta topshiriqqa ketgan hamma vaqt.
+const spent = (a) => (a.attempts ?? (a.attempt ? [a.attempt] : [])).reduce((sum,x)=>sum+x.seconds,0)
 const allAttempts = (assignments) => assignments.flatMap((a) => a.attempts ?? (a.attempt ? [a.attempt] : []))
 const byDay = (assignments) => {
   const days = new Map()
@@ -14,7 +16,7 @@ const byDay = (assignments) => {
 const summary = (list=[]) => ({
   done: list.filter((a)=>a.status==='DONE').length,
   total:list.length,
-  avgSeconds:Math.round(average(list.map(latest).filter(Boolean).map((a)=>a.seconds))),
+  avgSeconds:Math.round(average(list.filter((a)=>latest(a)?.passed).map(spent))),
 })
 const streakOf = (days,today) => {
   const complete=(date)=>{const list=days.get(date.getTime());return Boolean(list)&&list.every((a)=>a.status==='DONE')}
@@ -24,7 +26,7 @@ const streakOf = (days,today) => {
 }
 const speedOf = (assignments,today) => [5,4,3,2,1,0].map((week)=>
   assignments.filter((a)=>{const age=Math.floor((today-a.date)/DAY);return latest(a)?.passed&&Math.floor(age/7)===week})
-).filter((list)=>list.length).map((list,i)=>({week:`${i+1}-hafta`,minutes:Math.round(average(list.map((a)=>latest(a).seconds))/6)/10}))
+).filter((list)=>list.length).map((list,i)=>({week:`${i+1}-hafta`,minutes:Math.round(average(list.map(spent))/6)/10}))
 export const buildStats = (assignments,today) => {
   const days=byDay(assignments)
   return {stats:{today:summary(days.get(today.getTime())),yesterday:summary(days.get(daysAgo(today,1).getTime())),streak:streakOf(days,today)},
