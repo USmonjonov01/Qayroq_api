@@ -47,6 +47,7 @@ test('daraja yechganlardan, mavzu yo\'ldan olinadi va mavzu nomi AI aytganidan q
       findMany: async ({ where }) => (where.status === 'DONE' ? solved(first.title, 4) : [{ position: 3 }, { position: 4 }, { position: 5 }]),
       create: async () => {},
     },
+    botQuestion: { findMany: async () => [] },
     task: { findMany: async () => [], create: async ({ data }) => { saved.push(data); return { id: '1', ...data } } },
   }
   const data = {

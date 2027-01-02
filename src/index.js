@@ -7,6 +7,8 @@ import { createDailyScheduler } from './jobs/scheduler.js'
 import { createVerdictJob } from './jobs/verdict.js'
 import { createPrisma } from './lib/prisma.js'
 import { hashPassword } from './modules/auth/auth.crypto.js'
+import { createTelegram, startTransport } from './modules/bot/bot.api.js'
+import { createBot } from './modules/bot/bot.service.js'
 import { createTaskService } from './modules/task/task.service.js'
 
 let env
@@ -39,7 +41,11 @@ const daily = createDailyScheduler({ prisma, generator: createTaskService({ pris
 
 const verdictJob = createVerdictJob({ prisma, ai, timeZone: env.TIMEZONE })
 
-const server = createApp({ env, prisma, ai, daily, verdictJob }).listen(env.PORT, (error) => {
+const telegram = createTelegram(env.TELEGRAM_BOT_TOKEN)
+const bot = createBot({ prisma, ai, telegram, chatId: env.TELEGRAM_CHAT_ID, timeZone: env.TIMEZONE, appUrl: env.FRONTEND_URL.split(',')[0].trim() })
+const transport = startTransport({ env, telegram, bot })
+
+const server = createApp({ env, prisma, ai, daily, verdictJob, bot: { bot, secret: transport.secret } }).listen(env.PORT, (error) => {
   if (error) throw error
   console.log(`Qayroq backend: http://localhost:${env.PORT}`)
 })
@@ -48,12 +54,14 @@ const server = createApp({ env, prisma, ai, daily, verdictJob }).listen(env.PORT
 const tick = () => {
   daily.ensure()
   verdictJob.ensure()
+  bot.tick()
 }
 tick()
 const timer = setInterval(tick, 5 * 60_000)
 
 const shutdown = () => {
   clearInterval(timer)
+  transport.stop()
   server.close(async () => {
     await prisma.$disconnect()
     process.exit(0)

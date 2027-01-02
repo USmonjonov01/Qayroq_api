@@ -16,11 +16,13 @@ const floorOf = (track, kyu) =>
   track === 'js' ? Math.max(0, TRACKS.js.topics.findIndex((topic) => topic.kyu <= kyu + 1)) : 0
 
 // Birinchi tugallanmagan mavzu. Yechilgan eng uzoq mavzudan orqaga qaytilmaydi.
-export const currentTopic = (track, done, kyu = 8) => {
+export const currentTopic = (track, done, kyu = 8, strong = new Set()) => {
   const { topics, need } = TRACKS[track]
   const reached = topics.reduce((last, topic, i) => (passedOn(done, track, topic.title) ? i : last), 0)
   const from = Math.max(floorOf(track, kyu), reached)
-  let index = topics.findIndex((topic, i) => i >= from && passedOn(done, track, topic.title) < need)
+  // Toza yechib kelayotgan mavzuda bitta kam topshiriq yetadi.
+  const required = (title) => (strong.has(`${track}|${title}`) ? need - 1 : need)
+  let index = topics.findIndex((topic, i) => i >= from && passedOn(done, track, topic.title) < required(topic.title))
   if (index === -1) index = topics.length - 1
   return { topic: topics[index], index }
 }

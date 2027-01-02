@@ -16,5 +16,6 @@ export const toTaskView=(assignment,today)=>{
   functionName:task.functionName??null,code:isOutput?task.starter:null,
   lastAnswer:latest?.answer??null,hints:assignment.sessionHints??[],
   lesson:lessonFor(task),
+  focus:task.focus??null,
   attemptsCount:assignment._count?.attempts??(latest?1:0),canRetry:assignment.status!=='DONE'}
 }
