@@ -66,6 +66,7 @@ test('kunlik to\'plam: rad etilgan urinishdan keyin qayta yaratadi', async () =>
   const assignments = []
   const prisma = {
     assignment: { findMany: async () => [{ position: 2 }, { position: 3 }, { position: 4 }, { position: 5 }], create: async ({ data }) => assignments.push(data) },
+    botQuestion: { findMany: async () => [] },
     skill: { findMany: async () => [] },
     task: {
       findMany: async () => [],
@@ -102,6 +103,7 @@ test('yashirin xato ko\'zga tashlansa, hakam rad etadi', async () => {
   const saved = []
   const prisma = {
     assignment: { findMany: async () => [1, 2, 3, 4].map((position) => ({ position })), create: async () => {} },
+    botQuestion: { findMany: async () => [] },
     skill: { findMany: async () => [] },
     task: {
       findMany: async () => [],

@@ -50,11 +50,15 @@ description — "Bu kod nima chiqaradi?" kabi savol, kodni takrorlama. solution 
 starter — faqat import, komponent nomi va bo'sh tana (TODO izohi bilan); state, handler va JSX ni o'quvchi yozadi, solution — to'liq yechim, rubric — kodni o'qib "ha/yo'q" deb tekshirsa bo'ladigan 3-6 ta aniq mezon.`,
 }
 
-export const buildPrompt = ({ type, level, topic, known = [], avoid = [] }) =>
+export const buildPrompt = ({ type, level, topic, known = [], avoid = [], focus = null, strong = [] }) =>
   [
     rules[type](level),
     `Mavzu: ${topic.title}. Topshiriq shu mavzuni mashq qildirsin, qiyinligi esa yuqoridagi darajaga mos bo'lsin. ${topic.intro}`,
     known.length ? `O'quvchi biladigan mavzular: ${known.join(', ')}. Ularni birga ishlatsa bo'ladi.` : '',
+    focus
+      ? `O'quvchi aynan shu mavzuda qiynalgan${focus.notes.length ? `: ${focus.notes.join('; ')}` : ''}. Topshiriq shu bo'shliqni yangi vaziyatda tekshirsin, qiyinligini oshirma.`
+      : '',
+    strong.length ? `Yaxshi o'zlashtirgan: ${strong.join(', ')}. Topshiriqning og'irligini bularga qurma.` : '',
     'minutes — yechishga beriladigan real vaqt. topic — mavzu nomi.',
     avoid.length ? `Bu topshiriqlarga o'xshamasin: ${avoid.join('; ')}` : '',
   ]

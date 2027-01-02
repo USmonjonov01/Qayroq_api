@@ -23,6 +23,11 @@ export const envSchema = z
     CRON_SECRET: z.string().min(32),
     TELEGRAM_BOT_TOKEN: text,
     TELEGRAM_CHAT_ID: text,
+    // Webhook manzili. Render'da RENDER_EXTERNAL_URL o'zi beriladi.
+    PUBLIC_URL: optional,
+    RENDER_EXTERNAL_URL: optional,
+    // Lokal sinov uchun: webhook o'rniga so'rab turish. Production tokeni bilan yoqmang.
+    BOT_POLLING: optional,
     TIMEZONE: text.default('Asia/Tashkent'),
     ...providerFields,
   })
